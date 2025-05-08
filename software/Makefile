@@ -11,6 +11,7 @@ PYTHON = python3
 include config/$(CONFIG).conf
 
 # Compiler flags
+#LLVM_CFLAGS += --target=riscv32 -Wall -march=rv32imzk
 LLVM_CFLAGS += --target=riscv32 -Wall
 LLVM_CFLAGS += -I./share
 LLVM_CFLAGS += -I./$(SOFT_DIR)
@@ -24,7 +25,8 @@ LLVM_CFLAGS += --sysroot=$(RISCV_GCC)/$(RISCV_ARCH)
 GCC_WARNS  = -Wall -Wextra -Wshadow -Wundef -Wpointer-arith -Wcast-qual -Wcast-align -Wwrite-strings
 
 # Define common files
-MAIN_SRC := main.c 
+MAIN_SRC := main.c
+TEST_SRC := test.c
 MAIN_ASM := crt0.riscv.S
 # Define source files
 SOFT_SRC := $(wildcard $(SOFT_DIR)/*.c)
@@ -36,6 +38,7 @@ PYTHON_FLAGS_DATA = -b 0x100000 -s 0x8000 -f
 
 # Define object files
 SOFT_OBJS := $(patsubst %.c,%.o,$(SOFT_SRC)) $(patsubst %.c,%.o,$(INCLUDE_SRC)) $(patsubst %.c,%.o,$(MAIN_SRC))
+TEST_OBJS := $(patsubst %.c,%.o,$(SOFT_SRC)) $(patsubst %.c,%.o,$(INCLUDE_SRC)) $(patsubst %.c,%.o,$(TEST_SRC))
 ACC_OBJS  := $(patsubst %.S,%.o,$(ACC_SRC)) $(patsubst %.c,%.o,$(INCLUDE_SRC)) $(patsubst %.c,%.o,$(MAIN_SRC)) 
 SREC_OBJS := $(OUTPUT_DIR)/soft.srec $(OUTPUT_DIR)/acc.srec
 ELF_OBJS := $(OUTPUT_DIR)/soft.elf $(OUTPUT_DIR)/acc.elf
@@ -64,6 +67,15 @@ soft: $(SOFT_OBJS) crt0.riscv.o
 	$(OBJCOPY) -O srec $(OUTPUT_DIR)/soft.elf $(OUTPUT_DIR)/soft.srec
 	$(PYTHON) python_script/srec_to_coe.py   $(OUTPUT_DIR)/soft.srec $(PYTHON_FLAGS_CODE) -o $(BIN_DIR)/code.coe
 	$(PYTHON) python_script/srec_to_coe.py   $(OUTPUT_DIR)/soft.srec $(PYTHON_FLAGS_DATA) -o $(BIN_DIR)/data.coe
+
+test: $(TEST_OBJS) crt0.riscv.o
+	$(LLVMCC) $(LLVM_CFLAGS) $(LLVM_LDFLAGS) -msmall-data-limit=8 -o $(OUTPUT_DIR)/test.elf  $(TEST_OBJS) crt0.riscv.o
+	$(OBJCOPY) -O srec $(OUTPUT_DIR)/test.elf $(OUTPUT_DIR)/test.srec
+	$(PYTHON) python_script/srec_to_coe.py   $(OUTPUT_DIR)/test.srec $(PYTHON_FLAGS_CODE) -o $(BIN_DIR)/test_code.coe
+	$(PYTHON) python_script/srec_to_coe.py   $(OUTPUT_DIR)/test.srec $(PYTHON_FLAGS_DATA) -o $(BIN_DIR)/test_data.coe
+
+%.dis: %.o
+	$(OBJDUMP) -d $< > $@
 
 # Clean rule
 clean:
