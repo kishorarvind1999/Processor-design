@@ -223,6 +223,17 @@ module riscv_decoder
     instr_multicycle_o          = 1'b0;
 
      case (instr_rdata_i[6:0])
+      
+      //temp test for AES
+      OPCODE_AES: begin
+        regfile_alu_we = 1'b1;     // Enable write-back to rd
+        rega_used_o    = 1'b1;     // Use rs1
+        regb_used_o    = 1'b1;     // Use rs2
+
+        alu_operator_o     = ALU_ADD;         // Just do addition
+        alu_op_a_mux_sel_o = OP_A_REG_A;      // Select rs1 as ALU input A
+        alu_op_b_mux_sel_o = OP_B_REG_B;      // Select rs2 as ALU input B
+      end
 
       //////////////////////////////////////
       //      _ _   _ __  __ ____  ____   //

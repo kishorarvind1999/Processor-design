@@ -10,6 +10,10 @@
 //        |_|                                 //
 ////////////////////////////////////////////////
 
+parameter OPCODE_AES = 7'b1100110,
+parameter AES_32_ESI = 5'b10011,
+parameter AES_32_ESMI = 5'b11011,
+
 parameter OPCODE_SYSTEM    = 7'h73,
 parameter OPCODE_FENCE     = 7'h0f,
 parameter OPCODE_OP        = 7'h33,
