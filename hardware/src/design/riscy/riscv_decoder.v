@@ -225,12 +225,14 @@ module riscv_decoder
      case (instr_rdata_i[6:0])
       
       //temp test for AES
+      /*
       OPCODE_AES: begin
         regfile_alu_we = 1'b1;          // Enable write-back to rd
         rega_used_o    = 1'b1;          // Use rs1
         regb_used_o    = 1'b1;          // Use rs2
         alu_operator_o     = ALU_ADD;   // Just do addition
       end
+      */
 
       //////////////////////////////////////
       //      _ _   _ __  __ ____  ____   //
@@ -476,10 +478,23 @@ module riscv_decoder
       end
 
       OPCODE_OP: begin  // Register-Register ALU operation
-        regfile_alu_we = 1'b1;
-        rega_used_o    = 1'b1;
+        regfile_alu_we = 1'b1;    // Enable write-back to rd
+        rega_used_o    = 1'b1;    // Use rs1
+        alu_en_o           = 1'b0;
+        mult_int_en_o = 1'b0;
 
-        if (instr_rdata_i[31]) begin
+        //AES_ESMI
+        if (instr_rdata_i[29:25] == 5'b10011) begin
+          regb_used_o    = 1'b1;          // Use rs2
+          alu_operator_o     = ALU_ADD;   // Just do addition for now
+        end
+        //AES_ESI
+        else if (instr_rdata_i[29:25] == 5'b10001) begin
+          regb_used_o    = 1'b1;          // Use rs2
+          alu_operator_o     = ALU_SUB;   // Just do subraction for now
+        end
+
+        else if (instr_rdata_i[31]) begin
           // bit-manipulation instructions
           bmask_a_mux_o       = BMASK_A_S3;
           bmask_b_mux_o       = BMASK_B_S2;
