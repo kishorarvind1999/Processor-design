@@ -3,3 +3,10 @@ vivado
 *.log
 .Xil
 NA
+software/output
+software/*.o
+software/*.dis
+software/aes.map
+software/include/*.o
+software/bin_files/test_*
+vivado_*.str
