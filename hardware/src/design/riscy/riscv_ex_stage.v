@@ -17,6 +17,12 @@ module riscv_ex_stage
   input  wire        clk,
   input  wire        rst_n,
 
+  //AES signals from ID stage
+  input wire aes_en_i,
+  input wire [1:0] aes_bs_i,
+  output wire [31:0] aes_result,
+  output wire aes_ready,
+
   // ALU signals from ID stage
   input  wire [ALU_OP_WIDTH-1:0] alu_operator_i,
   input  wire [31:0] alu_operand_a_i,
@@ -130,7 +136,7 @@ module riscv_ex_stage
   input  wire        wb_ready_i  // WB stage ready for new data
 );
 
-
+  wire [31:0]    aes_result;
   wire [31:0]    alu_result;
   wire [31:0]    mult_result;
   wire           alu_cmp_result;
@@ -141,6 +147,7 @@ module riscv_ex_stage
   reg           wb_contention;
   reg           wb_contention_lsu;
 
+  wire           aes_ready;
   wire           alu_ready;
   wire           mult_ready;
   wire           fpu_busy;
@@ -178,6 +185,8 @@ module riscv_ex_stage
     end else begin
       regfile_alu_we_fw_o      = regfile_alu_we_i & ~apu_en_i; // private fpu incomplete?
       regfile_alu_waddr_fw_o   = regfile_alu_waddr_i;
+      if (aes_en_i)
+        regfile_alu_wdata_fw_o = aes_result;
       if (alu_en_i)
         regfile_alu_wdata_fw_o = alu_result;
       if (mult_en_i)
@@ -212,6 +221,24 @@ module riscv_ex_stage
   // branch handling
   assign branch_decision_o = alu_cmp_result;
   assign jump_target_o     = alu_operand_c_i;
+
+
+  
+  //ZKN_AES module
+  ZKN_AES
+    aes_i
+    (
+      .clk             ( clk             ),
+      .rst_n           ( rst_n           ),
+      .rs1_i           ( alu_operand_a_i ),
+      .rs2_i           ( alu_operand_b_i ),
+      .rd_i            ( alu_operand_c_i ),
+
+      .enable_i        ( aes_en_i        ),
+      .bs_i            ( aes_bs_i        ),
+      .result_o        ( aes_result      ),
+      .ready_o         ( aes_ready       )
+    );
 
 
   ////////////////////////////
@@ -456,9 +483,9 @@ module riscv_ex_stage
   // As valid always goes to the right and ready to the left, and we are able
   // to finish branches without going to the WB stage, ex_valid does not
   // depend on ex_ready.
-  assign ex_ready_o = (~apu_stall & alu_ready & mult_ready & lsu_ready_ex_i
+  assign ex_ready_o = (~apu_stall & alu_ready & aes_ready & mult_ready & lsu_ready_ex_i
                        & wb_ready_i & ~wb_contention) | (branch_in_ex_i);
-  assign ex_valid_o = (apu_valid | alu_en_i | mult_en_i | csr_access_i | lsu_en_i)
-                       & (alu_ready & mult_ready & lsu_ready_ex_i & wb_ready_i);
+  assign ex_valid_o = (apu_valid | alu_en_i | aes_en_i | mult_en_i | csr_access_i | lsu_en_i)
+                       & (alu_ready & aes_ready & mult_ready & lsu_ready_ex_i & wb_ready_i);
 
 endmodule

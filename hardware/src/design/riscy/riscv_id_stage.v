@@ -92,6 +92,10 @@ module riscv_id_stage
     output reg [5:0]  regfile_alu_waddr_ex_o,
     output reg        regfile_alu_we_ex_o,
 
+    //AES
+    output reg aes_en_ex_o,
+    output reg aes_bs_ex_o,
+
     // ALU
     output reg         alu_en_ex_o,
     output reg  [ALU_OP_WIDTH-1:0] alu_operator_ex_o,
@@ -301,6 +305,10 @@ module riscv_id_stage
   wire [31:0] regfile_data_ra_id;
   wire [31:0] regfile_data_rb_id;
   wire [31:0] regfile_data_rc_id;
+
+  //AES Control
+  wire        aes_en;
+  wire [1:0]  aes_bs;
 
   // ALU Control
   wire        alu_en;
@@ -1015,6 +1023,10 @@ module riscv_id_stage
     .instr_rdata_i                   ( instr                     ),
     .illegal_c_insn_i                ( illegal_c_insn_i          ),
 
+    // AES signals
+    .aes_en_o                        ( aes_en                    ),
+    .aes_bs_o                        ( aes_bs                    ),
+
     // ALU signals
     .alu_en_o                        ( alu_en                    ),
     .alu_operator_o                  ( alu_operator              ),
@@ -1320,6 +1332,8 @@ module riscv_id_stage
   begin : ID_EX_PIPE_REGISTERS
     if (rst_n == 1'b0)
     begin
+      aes_en_ex_o                 <= 0;
+      aes_bs_ex_o                 <= 0;
       alu_en_ex_o                 <= 0;
       alu_operator_ex_o           <= ALU_SLTU;
       alu_operand_a_ex_o          <= 0;
@@ -1408,9 +1422,10 @@ module riscv_id_stage
 
       if (id_valid_o)
       begin // unstall the whole pipeline
-
+        aes_en_ex_o                 <= aes_en;
+        aes_bs_ex_o                 <= aes_bs;
         alu_en_ex_o                 <= alu_en;
-        if (alu_en)
+        if (alu_en || aes_en)
         begin // only change those registers when we actually need to
           alu_operator_ex_o         <= alu_operator;
           alu_operand_a_ex_o        <= alu_operand_a;

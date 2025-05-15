@@ -44,6 +44,10 @@ module riscv_decoder
   input  wire [31:0] instr_rdata_i,           // instruction read from instr memory/cache
   input  wire        illegal_c_insn_i,        // compressed instruction decode failed
 
+  // AES signals
+  output reg        aes_en_o,
+  output reg [1:0]  aes_bs_o,
+
   // ALU signals
   output reg        alu_en_o,                // ALU enable
   output reg [ALU_OP_WIDTH-1:0] alu_operator_o, // ALU operation selection
@@ -149,6 +153,8 @@ module riscv_decoder
     jump_in_id                  = BRANCH_NONE;
     jump_target_mux_sel_o       = JT_JAL;
 
+    aes_en_o                    = 1'b1;
+    aes_bs_o                    = 2'b00;
     alu_en_o                    = 1'b1;
     alu_operator_o              = ALU_SLTU;
     alu_op_a_mux_sel_o          = OP_A_REGA_OR_FWD;
@@ -223,16 +229,6 @@ module riscv_decoder
     instr_multicycle_o          = 1'b0;
 
      case (instr_rdata_i[6:0])
-      
-      //temp test for AES
-      /*
-      OPCODE_AES: begin
-        regfile_alu_we = 1'b1;          // Enable write-back to rd
-        rega_used_o    = 1'b1;          // Use rs1
-        regb_used_o    = 1'b1;          // Use rs2
-        alu_operator_o     = ALU_ADD;   // Just do addition
-      end
-      */
 
       //////////////////////////////////////
       //      _ _   _ __  __ ____  ____   //
@@ -481,17 +477,15 @@ module riscv_decoder
         regfile_alu_we = 1'b1;    // Enable write-back to rd
         rega_used_o    = 1'b1;    // Use rs1
         alu_en_o           = 1'b0;
+      
         mult_int_en_o = 1'b0;
 
-        //AES_ESMI
-        if (instr_rdata_i[29:25] == 5'b10011) begin
+        // AES
+        if (instr_rdata_i[29:25] == 5'b10011 || instr_rdata_i[29:25] == 5'b10001) begin
           regb_used_o    = 1'b1;          // Use rs2
-          alu_operator_o     = ALU_ADD;   // Just do addition for now
-        end
-        //AES_ESI
-        else if (instr_rdata_i[29:25] == 5'b10001) begin
-          regb_used_o    = 1'b1;          // Use rs2
-          alu_operator_o     = ALU_SUB;   // Just do subraction for now
+          aes_bs_o = instr_rdata_i[31:30];
+          aes_en_o = 1'b1;
+          alu_en_o = 1'b0;
         end
 
         else if (instr_rdata_i[31]) begin

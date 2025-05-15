@@ -138,6 +138,10 @@ module riscv_core
 
   wire [31:0] pc_ex; // PC of last executed branch or p.elw
 
+  //AES Control
+  wire aes_en_ex;
+  wire aes_bs_ex;
+
   // ALU Control
   wire        alu_en_ex;
   wire [ALU_OP_WIDTH-1:0] alu_operator_ex;
@@ -574,6 +578,9 @@ module riscv_core
     // From the Pipeline ID/EX
     .pc_ex_o                      ( pc_ex                ),
 
+    .aes_en_ex_o                  ( aes_en_ex            ),
+    .aes_bs_ex_o                  ( aes_bs_ex            ),
+
     .alu_en_ex_o                  ( alu_en_ex            ),
     .alu_operator_ex_o            ( alu_operator_ex      ),
     .alu_operand_a_ex_o           ( alu_operand_a_ex     ),
@@ -745,6 +752,10 @@ module riscv_core
     // Global signals: Clock and active low asynchronous reset
     .clk                        ( clk                          ),
     .rst_n                      ( rst_ni                       ),
+
+    // AES signals from ID stage
+    .aes_en_i                   ( aes_en_ex                    ),
+    .aes_bs_i                   ( aes_bs_ex                    ),
 
     // Alu signals from ID stage
     .alu_en_i                   ( alu_en_ex                    ),
