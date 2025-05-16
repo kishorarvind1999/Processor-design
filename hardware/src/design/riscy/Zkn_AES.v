@@ -1,0 +1,33 @@
+module ZKN_AES
+#(
+    `include "riscv_defines.v"
+)(
+    input clk,
+    input rst_n,
+    input enable_i,
+    input [31:0] rs1_i,
+    input [31:0] rs2_i,
+    input [31:0] rd_i,
+    input [1:0] bs_i,
+    output reg result_o,
+    output ready_o,
+);
+
+  // Set ready flag high when module is active
+  assign ready_o = enable_i;
+
+  always @(posedge clk or negedge rst_n) begin
+    if (!rst_n)
+      result_o <= 32'd0;
+    else if (enable_i) begin
+      case (bs_i)
+        2'd0: result_o <= {24'd0, rs2_i[7:0]};
+        2'd1: result_o <= {24'd0, rs2_i[15:8]};
+        2'd2: result_o <= {24'd0, rs2_i[23:16]};
+        2'd3: result_o <= {24'd0, rs2_i[31:24]};
+      endcase
+    end
+  end
+
+endmodule
+
