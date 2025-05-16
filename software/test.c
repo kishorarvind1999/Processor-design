@@ -14,6 +14,8 @@ void write_v_to_address(uintptr_t addr, uint8_t vector[16]) {
 
 int main() {
     uint32_t X1 = 0x12345678; // Example input
+    uintptr_t addr;
+    uint32_t value;
 
     // Inline assembly to execute the AES instruction with data directly in the operands
     // AES instruction for encryption
@@ -25,6 +27,9 @@ int main() {
           "I" (0x1)         // bs, Immediate operand (X4)
     );
 
+    addr = 0x0100000 + 0x2000 + 0x30;
+    write_to_address(addr, X1);
+
     __asm__ volatile (
         "aes32esi %0, %1, %2, %3"
         : "+r" (X1) // rd, Output operand
@@ -32,6 +37,9 @@ int main() {
           "r" (0x00000001), // rs2, Input operand (X3)
           "I" (0x2)         // bs, Immediate operand (X4)
     );
+
+    addr = 0x0100000 + 0x2000 + 0x40;
+    write_to_address(addr, X1);
 
 
     //END OF TEST WRITE (used to identify when the execution of the C code finished): DO NOT REMOVE!
