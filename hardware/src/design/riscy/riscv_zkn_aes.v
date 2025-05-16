@@ -1,6 +1,9 @@
-module ZKN_AES
+//`include "riscv_defines.v"
+module riscv_zkn_aes
 #(
-    `include "riscv_defines.v"
+  `include "riscv_defines.v"
+  parameter SHARED_INT_DIV = 0,
+  parameter FPU            = 0
 )(
     input clk,
     input rst_n,
@@ -10,7 +13,7 @@ module ZKN_AES
     input [31:0] rd_i,
     input [1:0] bs_i,
     output reg result_o,
-    output ready_o,
+    output ready_o
 );
 
   // Set ready flag high when module is active
