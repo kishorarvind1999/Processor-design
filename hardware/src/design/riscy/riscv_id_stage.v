@@ -1425,7 +1425,7 @@ module riscv_id_stage
         aes_en_ex_o                 <= aes_en;
         aes_bs_ex_o                 <= aes_bs;
         alu_en_ex_o                 <= alu_en;
-        if (alu_en || aes_en)
+        if (alu_en)
         begin // only change those registers when we actually need to
           alu_operator_ex_o         <= alu_operator;
           alu_operand_a_ex_o        <= alu_operand_a;
