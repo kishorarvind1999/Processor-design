@@ -153,7 +153,7 @@ module riscv_decoder
     jump_in_id                  = BRANCH_NONE;
     jump_target_mux_sel_o       = JT_JAL;
 
-    aes_en_o                    = 1'b0;
+    aes_en_o                    = 1'b1;
     aes_bs_o                    = 2'b00;
     alu_en_o                    = 1'b1;
     alu_operator_o              = ALU_SLTU;
