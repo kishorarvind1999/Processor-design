@@ -476,7 +476,7 @@ module riscv_decoder
       OPCODE_OP: begin  // Register-Register ALU operation
         regfile_alu_we = 1'b1;    // Enable write-back to rd
         rega_used_o    = 1'b1;    // Use rs1
-        alu_en_o           = 1'b0;
+        //alu_en_o           = 1'b0;
         aes_en_o       = 1'b0;
       
         mult_int_en_o = 1'b0;
