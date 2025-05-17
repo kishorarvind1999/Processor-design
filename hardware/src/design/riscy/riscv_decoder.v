@@ -481,7 +481,7 @@ module riscv_decoder
         mult_int_en_o = 1'b0;
 
         // AES
-        if (instr_rdata_i[29:25] == 5'b10011 || instr_rdata_i[29:25] == 5'b10001) begin
+        if (instr_rdata_i[29:25] == AES_32_ESI || instr_rdata_i[29:25] == AES_32_ESMI) begin
           regb_used_o    = 1'b1;          // Use rs2
           aes_bs_o = instr_rdata_i[31:30];
           aes_en_o = 1'b1;
