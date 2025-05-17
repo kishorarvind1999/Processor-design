@@ -487,9 +487,13 @@ module riscv_ex_stage
   // As valid always goes to the right and ready to the left, and we are able
   // to finish branches without going to the WB stage, ex_valid does not
   // depend on ex_ready.
-  assign ex_ready_o = (~apu_stall & alu_ready & aes_ready & mult_ready & lsu_ready_ex_i
+  //   assign ex_ready_o = (~apu_stall & alu_ready & aes_ready & mult_ready & lsu_ready_ex_i
+  //                      & wb_ready_i & ~wb_contention) | (branch_in_ex_i);
+  // assign ex_valid_o = (apu_valid | alu_en_i | aes_en_i | mult_en_i | csr_access_i | lsu_en_i)
+  //                      & (alu_ready & aes_ready & mult_ready & lsu_ready_ex_i & wb_ready_i);
+  assign ex_ready_o = (~apu_stall & alu_ready & mult_ready & lsu_ready_ex_i
                        & wb_ready_i & ~wb_contention) | (branch_in_ex_i);
-  assign ex_valid_o = (apu_valid | alu_en_i | aes_en_i | mult_en_i | csr_access_i | lsu_en_i)
-                       & (alu_ready & aes_ready & mult_ready & lsu_ready_ex_i & wb_ready_i);
+  assign ex_valid_o = (apu_valid | alu_en_i | mult_en_i | csr_access_i | lsu_en_i)
+                       & (alu_ready & mult_ready & lsu_ready_ex_i & wb_ready_i);
 
 endmodule
