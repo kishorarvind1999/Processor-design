@@ -17,7 +17,7 @@ module riscv_zkn_aes
 );
 
   // Set ready flag high when module is active
-  assign ready_o = enable_i;
+  assign ready_o = 1'b1;
 
   always @(posedge clk or negedge rst_n) begin
     if (!rst_n)

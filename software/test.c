@@ -13,7 +13,7 @@ void write_v_to_address(uintptr_t addr, uint8_t vector[16]) {
 }
 
 int main() {
-    uint32_t X1 = 0x12345678; // Example input
+    uint32_t X1 = 0x00000000; // Example input
     uintptr_t addr;
     uint32_t value;
 
@@ -23,7 +23,7 @@ int main() {
         "aes32esmi %0, %1, %2, %3"
         : "+r" (X1) // rd, Output operand
         : "r" (0x00000001), // rs1, Input operand (X2)
-          "r" (0x00000001), // rs2, Input operand (X3)
+          "r" (0x12345678), // rs2, Input operand (X3)
           "I" (0x1)         // bs, Immediate operand (X4)
     );
 
@@ -34,7 +34,7 @@ int main() {
         "aes32esi %0, %1, %2, %3"
         : "+r" (X1) // rd, Output operand
         : "r" (0x00000001), // rs1, Input operand (X2)
-          "r" (0x00000001), // rs2, Input operand (X3)
+          "r" (0x12345678), // rs2, Input operand (X3)
           "I" (0x2)         // bs, Immediate operand (X4)
     );
 
