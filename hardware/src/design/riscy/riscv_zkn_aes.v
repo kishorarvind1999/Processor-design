@@ -18,16 +18,18 @@ module riscv_zkn_aes
 
   // Set ready flag high when module is active
   assign ready_o = 1'b1;
+  
 
   always @(posedge clk or negedge rst_n) begin
+    result_o = 0;
     if (!rst_n)
-      result_o <= 32'd0;
+      result_o = 32'd0;
     else if (enable_i) begin
       case (bs_i)
-        2'd0: result_o <= {24'd0, rs2_i[7:0]};
-        2'd1: result_o <= {24'd0, rs2_i[15:8]};
-        2'd2: result_o <= {24'd0, rs2_i[23:16]};
-        2'd3: result_o <= {24'd0, rs2_i[31:24]};
+        2'd0: result_o = {24'd0, rs2_i[7:0]};
+        2'd1: result_o = {24'd0, rs2_i[15:8]};
+        2'd2: result_o = {24'd0, rs2_i[23:16]};
+        2'd3: result_o = {24'd0, rs2_i[31:24]};
       endcase
     end
   end
