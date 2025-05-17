@@ -26,6 +26,7 @@ module zynq_tb;
     reg [31:0] base_addr_reg_bank   = 32'h4000_9000;
     reg [31:0] expected_result_addr = base_addr_data + 32'h2030;
     reg [31:0] result_addr          = base_addr_data + 32'h2040;
+    reg [31:0] x1_addr              = 32'h0010_2040;                //test.c
     //reg [31:0] end_test_mem_snoop_addr = 32'h4000_9000;
     reg tb_ACLK;
     reg tb_ARESETn;
@@ -179,6 +180,10 @@ task main_core_execution();
         zynq_tb.zynq_sys.riscv_i.processing_system7_0.inst.read_data(zynq_tb.result_addr + (32'h4*i),4,zynq_tb.read_data[i],zynq_tb.resp);
         $display("Calculated ciphertext (%0h): %0h", zynq_tb.result_addr + (32'h4*i), zynq_tb.read_data[i]);
     end
+
+    // test.c
+    zynq_tb.zynq_sys.riscv_i.processing_system7_0.inst.read_data(zynq_tb.x1_addr, 4, zynq_tb.write_data, zynq_tb.resp);
+    $display("X1 register value stored at 0x%08h: 0x%08h", zynq_tb.x1_addr, zynq_tb.write_data);
 
     if(zynq_tb.read_data == zynq_tb.expected_datas) begin
        $display ("Test PASSED");
