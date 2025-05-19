@@ -25,12 +25,18 @@ int main()
     uint32_t value;
 
     //aes128_ecb_encrypt(plaintext, len, key, ciphertext);
-        __asm__ volatile (
-        "aes32esmi %0, %1, %2, %3"
-        : "+r" (ciphertext) // rd, Output operand
-        : "r" (plaintext), // rs1, Input operand (X2)
-          "r" (key), // rs2, Input operand (X3)
-          "I" (0x1)         // bs, Immediate operand (X4)
+    //     __asm__ volatile (
+    //     "aes32esmi %0, %1, %2, %3"
+    //     : "+r" (ciphertext) // rd, Output operand
+    //     : "r" (plaintext), // rs1, Input operand (X2)
+    //       "r" (key), // rs2, Input operand (X3)
+    //       "I" (0x1)         // bs, Immediate operand (X4)
+    // );
+    __asm__ volatile (
+        "add %0, %1, %2"
+        : "=r" (ciphertext)           // rd, output-only
+        : "r" (plaintext),           // rs1
+        "r" (key)                   // rs2
     );
 
     addr = 0x0100000 + 0x2000 + 0x30;
