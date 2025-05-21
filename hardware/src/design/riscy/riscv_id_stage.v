@@ -95,6 +95,9 @@ module riscv_id_stage
     //AES
     output reg aes_en_ex_o,
     output reg aes_bs_ex_o,
+    output reg [31:0] aes_operand_a_ex_o,
+    output reg [31:0] aes_operand_b_ex_o,
+    output reg [31:0] aes_operand_c_ex_o,
 
     // ALU
     output reg         alu_en_ex_o,

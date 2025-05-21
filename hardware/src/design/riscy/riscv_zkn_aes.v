@@ -22,9 +22,10 @@ module riscv_zkn_aes
   always @(posedge clk or negedge rst_n) begin
     aes_local_ready = 1'b0;
     result_o = 0;
-    if (!rst_n)
+    if (!rst_n) begin
       aes_local_ready = 1'b0;
       result_o = 32'd0;
+    end
     else if (enable_i) begin
       aes_local_ready = 1'b1;
       case (bs_i)
