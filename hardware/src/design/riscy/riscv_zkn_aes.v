@@ -17,14 +17,16 @@ module riscv_zkn_aes
 );
 
   // Set ready flag high when module is active
-  assign ready_o = 1'b1;
-  
+  reg aes_local_ready;  
 
   always @(posedge clk or negedge rst_n) begin
+    aes_local_ready = 1'b0;
     result_o = 0;
     if (!rst_n)
+      aes_local_ready = 1'b0;
       result_o = 32'd0;
     else if (enable_i) begin
+      aes_local_ready = 1'b1;
       case (bs_i)
         2'd0: result_o = {24'd0, rs2_i[7:0]};
         2'd1: result_o = {24'd0, rs2_i[15:8]};
@@ -33,6 +35,8 @@ module riscv_zkn_aes
       endcase
     end
   end
+
+  assign ready_o = aes_local_ready;
 
 endmodule
 
