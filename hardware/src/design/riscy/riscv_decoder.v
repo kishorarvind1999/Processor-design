@@ -153,7 +153,7 @@ module riscv_decoder
     jump_in_id                  = BRANCH_NONE;
     jump_target_mux_sel_o       = JT_JAL;
 
-    aes_en_o                    = 1'b1;
+    aes_en_o                    = 1'b0;
     aes_bs_o                    = 2'b00;
     alu_en_o                    = 1'b1;
     alu_operator_o              = ALU_SLTU;
@@ -476,10 +476,6 @@ module riscv_decoder
       OPCODE_OP: begin  // Register-Register ALU operation
         regfile_alu_we = 1'b1;    // Enable write-back to rd
         rega_used_o    = 1'b1;    // Use rs1
-        //alu_en_o           = 1'b0;
-        aes_en_o       = 1'b0;
-      
-        mult_int_en_o = 1'b0;
 
         // AES
         if (instr_rdata_i[29:25] == AES_32_ESI || instr_rdata_i[29:25] == AES_32_ESMI) begin
@@ -578,14 +574,12 @@ module riscv_decoder
             // supported RV32M instructions
             {6'b00_0001, 3'b000}: begin // mul
               alu_en_o        = 1'b0;
-              aes_en_o       = 1'b0;
               mult_int_en_o   = 1'b1;
               mult_operator_o = MUL_MAC32;
               regc_mux_o      = REGC_ZERO;
             end
             {6'b00_0001, 3'b001}: begin // mulh
               alu_en_o           = 1'b0;
-              aes_en_o       = 1'b0;
               regc_used_o        = 1'b1;
               regc_mux_o         = REGC_ZERO;
               mult_signed_mode_o = 2'b11;
@@ -595,7 +589,6 @@ module riscv_decoder
             end
             {6'b00_0001, 3'b010}: begin // mulhsu
               alu_en_o           = 1'b0;
-              aes_en_o       = 1'b0;
               regc_used_o        = 1'b1;
               regc_mux_o         = REGC_ZERO;
               mult_signed_mode_o = 2'b01;
@@ -605,7 +598,6 @@ module riscv_decoder
             end
             {6'b00_0001, 3'b011}: begin // mulhu
               alu_en_o           = 1'b0;
-              aes_en_o       = 1'b0;
               regc_used_o        = 1'b1;
               regc_mux_o         = REGC_ZERO;
               mult_signed_mode_o = 2'b00;
@@ -661,7 +653,6 @@ module riscv_decoder
             // PULP specific instructions
             {6'b10_0001, 3'b000}: begin // p.mac
               alu_en_o        = 1'b0;
-              aes_en_o       = 1'b0;
               regc_used_o     = 1'b1;
               regc_mux_o      = REGC_RD;
               mult_int_en_o   = 1'b1;
@@ -670,7 +661,6 @@ module riscv_decoder
             end
             {6'b10_0001, 3'b001}: begin // p.msu
               alu_en_o        = 1'b0;
-              aes_en_o       = 1'b0;
               regc_used_o     = 1'b1;
               regc_mux_o      = REGC_RD;
               mult_int_en_o   = 1'b1;
@@ -1097,7 +1087,6 @@ module riscv_decoder
         case (instr_rdata_i[13:12])
           2'b00: begin // multiply with subword selection
             alu_en_o           = 1'b0;
-            aes_en_o       = 1'b0;
 
             mult_sel_subword_o = instr_rdata_i[30];
             mult_signed_mode_o = {2{instr_rdata_i[31]}};
@@ -1116,7 +1105,6 @@ module riscv_decoder
 
           2'b01: begin // MAC with subword selection
             alu_en_o           = 1'b0;
-            aes_en_o       = 1'b0;
 
             mult_sel_subword_o = instr_rdata_i[30];
             mult_signed_mode_o = {2{instr_rdata_i[31]}};
@@ -1283,28 +1271,24 @@ module riscv_decoder
 
           6'b10000_0: begin // pv.dotup
             alu_en_o          = 1'b0;
-            aes_en_o       = 1'b0;
             mult_dot_en_o     = 1'b1;
             mult_dot_signed_o = 2'b00;
             `USE_APU_DSP_MULT
           end
           6'b10001_0: begin // pv.dotusp
             alu_en_o          = 1'b0;
-            aes_en_o       = 1'b0;
             mult_dot_en_o     = 1'b1;
             mult_dot_signed_o = 2'b01;
             `USE_APU_DSP_MULT
           end
           6'b10011_0: begin // pv.dotsp
             alu_en_o          = 1'b0;
-            aes_en_o       = 1'b0;
             mult_dot_en_o     = 1'b1;
             mult_dot_signed_o = 2'b11;
             `USE_APU_DSP_MULT
           end
           6'b10100_0: begin // pv.sdotup
             alu_en_o          = 1'b0;
-            aes_en_o       = 1'b0;
             mult_dot_en_o     = 1'b1;
             mult_dot_signed_o = 2'b00;
             regc_used_o       = 1'b1;
@@ -1313,7 +1297,6 @@ module riscv_decoder
           end
           6'b10101_0: begin // pv.sdotusp
             alu_en_o          = 1'b0;
-            aes_en_o       = 1'b0;
             mult_dot_en_o     = 1'b1;
             mult_dot_signed_o = 2'b01;
             regc_used_o       = 1'b1;
@@ -1322,7 +1305,6 @@ module riscv_decoder
           end
           6'b10111_0: begin // pv.sdotsp
             alu_en_o          = 1'b0;
-            aes_en_o       = 1'b0;
             mult_dot_en_o     = 1'b1;
             mult_dot_signed_o = 2'b11;
             regc_used_o       = 1'b1;

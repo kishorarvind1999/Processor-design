@@ -20,6 +20,9 @@ module riscv_ex_stage
   //AES signals from ID stage
   input wire aes_en_i,
   input wire [1:0] aes_bs_i,
+  input wire [31:0] aes_operand_a_i,
+  input wire [31:0] aes_operand_b_i,
+  input wire [31:0] aes_operand_c_i,
   output wire [31:0] aes_result,
   output wire aes_ready,
 
@@ -234,9 +237,9 @@ module riscv_ex_stage
     (
       .clk             ( clk             ),
       .rst_n           ( rst_n           ),
-      .rs1_i           ( alu_operand_a_i ),
-      .rs2_i           ( alu_operand_b_i ),
-      .rd_i            ( alu_operand_c_i ),
+      .rs1_i           ( aes_operand_a_i ),
+      .rs2_i           ( aes_operand_b_i ),
+      .rd_i            ( aes_operand_c_i ),
 
       .enable_i        ( aes_en_i        ),
       .bs_i            ( aes_bs_i        ),
@@ -487,13 +490,13 @@ module riscv_ex_stage
   // As valid always goes to the right and ready to the left, and we are able
   // to finish branches without going to the WB stage, ex_valid does not
   // depend on ex_ready.
-    assign ex_ready_o = (~apu_stall & alu_ready & aes_ready & mult_ready & lsu_ready_ex_i
-                       & wb_ready_i & ~wb_contention) | (branch_in_ex_i);
-  assign ex_valid_o = (apu_valid | alu_en_i | aes_en_i | mult_en_i | csr_access_i | lsu_en_i)
-                       & (alu_ready & aes_ready & mult_ready & lsu_ready_ex_i & wb_ready_i);
-  // assign ex_ready_o = (~apu_stall & alu_ready & mult_ready & lsu_ready_ex_i
+  //   assign ex_ready_o = (~apu_stall & alu_ready & aes_ready & mult_ready & lsu_ready_ex_i
   //                      & wb_ready_i & ~wb_contention) | (branch_in_ex_i);
-  // assign ex_valid_o = (apu_valid | alu_en_i | mult_en_i | csr_access_i | lsu_en_i)
-  //                      & (alu_ready & mult_ready & lsu_ready_ex_i & wb_ready_i);
+  // assign ex_valid_o = (apu_valid | alu_en_i | aes_en_i | mult_en_i | csr_access_i | lsu_en_i)
+  //                      & (alu_ready & aes_ready & mult_ready & lsu_ready_ex_i & wb_ready_i);
+  assign ex_ready_o = (~apu_stall & alu_ready & mult_ready & lsu_ready_ex_i
+                       & wb_ready_i & ~wb_contention) | (branch_in_ex_i);
+  assign ex_valid_o = (apu_valid | alu_en_i | mult_en_i | csr_access_i | lsu_en_i)
+                       & (alu_ready & mult_ready & lsu_ready_ex_i & wb_ready_i);
 
 endmodule

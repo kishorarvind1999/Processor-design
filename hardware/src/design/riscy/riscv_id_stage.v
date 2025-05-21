@@ -1334,6 +1334,10 @@ module riscv_id_stage
     begin
       aes_en_ex_o                 <= 0;
       aes_bs_ex_o                 <= 0;
+      aes_operand_a_ex_o          <= 0;
+      aes_operand_b_ex_o          <= 0;
+      aes_operand_c_ex_o          <= 0;
+
       alu_en_ex_o                 <= 0;
       alu_operator_ex_o           <= ALU_SLTU;
       alu_operand_a_ex_o          <= 0;
@@ -1422,8 +1426,17 @@ module riscv_id_stage
 
       if (id_valid_o)
       begin // unstall the whole pipeline
+
         aes_en_ex_o                 <= aes_en;
+        if (aes_en)
+        begin
         aes_bs_ex_o                 <= aes_bs;
+        aes_operand_a_ex_o        <= alu_operand_a;
+        aes_operand_b_ex_o        <= alu_operand_b;
+        aes_operand_c_ex_o        <= alu_operand_c;
+        end
+
+
         alu_en_ex_o                 <= alu_en;
         if (alu_en)
         begin // only change those registers when we actually need to
