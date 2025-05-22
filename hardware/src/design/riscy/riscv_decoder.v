@@ -483,6 +483,9 @@ module riscv_decoder
           aes_bs_o = instr_rdata_i[31:30];
           aes_en_o = 1'b1;
           alu_en_o = 1'b0;
+          alu_op_a_mux_sel_o          = OP_A_REGA_OR_FWD;
+          alu_op_b_mux_sel_o          = OP_B_REGB_OR_FWD;
+          alu_op_c_mux_sel_o          = OP_C_REGC_OR_FWD;
         end
 
         else if (instr_rdata_i[31]) begin
