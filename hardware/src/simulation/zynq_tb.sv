@@ -26,7 +26,6 @@ module zynq_tb;
     reg [31:0] base_addr_reg_bank   = 32'h4000_9000;
     reg [31:0] expected_result_addr = base_addr_data + 32'h2030;
     reg [31:0] result_addr          = base_addr_data + 32'h2040;
-    reg [31:0] x1_addr              = 32'h0010_2040;                //test.c
     //reg [31:0] end_test_mem_snoop_addr = 32'h4000_9000;
     reg tb_ACLK;
     reg tb_ARESETn;
@@ -42,6 +41,18 @@ module zynq_tb;
     reg [31:0] write_data;
     //wire [3:0] leds;
     reg resp; 
+    
+    // Debug signals for AXI interfaces
+    wire axi_reg_bank_rvalid;
+    wire [31:0] axi_reg_bank_rdata;
+    wire reboot_riscv_rvalid;
+    wire [31:0] reboot_riscv_rdata;
+    
+    // Debug signals for ALU operands
+    wire [31:0] alu_operand_a;
+    wire [31:0] alu_operand_b;
+    wire [31:0] alu_result;
+    wire [4:0] alu_operator;
     
     //------------------------------------------------------------------------
     // Address map:
@@ -109,6 +120,25 @@ module zynq_tb;
     assign temp_rstn = tb_ARESETn;
     assign sys_clk = zynq_tb.zynq_sys.riscv_i.processing_system7_0.inst.FCLK_CLK0;
     assign sys_rstn = zynq_tb.zynq_sys.riscv_i.processing_system7_0.inst.FCLK_RESET0_N;
+   
+    // Connect debug signals for AXI interfaces
+    assign axi_reg_bank_rvalid = zynq_tb.zynq_sys.riscv_i.axi_reg_bank_0.axi_reg_bank_controller_i.RVALID;
+    assign axi_reg_bank_rdata = zynq_tb.zynq_sys.riscv_i.axi_reg_bank_0.axi_reg_bank_controller_i.RDATA;
+    assign reboot_riscv_rvalid = zynq_tb.zynq_sys.riscv_i.reboot_riscv_0.inst_reboot_riscv_control_s_axi.RVALID;
+    assign reboot_riscv_rdata = zynq_tb.zynq_sys.riscv_i.reboot_riscv_0.inst_reboot_riscv_control_s_axi.RDATA;
+    
+    // Connect debug signals for ALU operands
+    assign alu_operand_a = zynq_tb.zynq_sys.riscv_i.riscv_core_i.ex_stage_i.alu_i.operand_a_i;
+    assign alu_operand_b = zynq_tb.zynq_sys.riscv_i.riscv_core_i.ex_stage_i.alu_i.operand_b_i;
+    assign alu_result = zynq_tb.zynq_sys.riscv_i.riscv_core_i.ex_stage_i.alu_i.result_o;
+    assign alu_operator = zynq_tb.zynq_sys.riscv_i.riscv_core_i.ex_stage_i.alu_i.operator_i;
+    
+    // Add waveform monitoring for debug signals
+    initial begin
+        $monitor("Time=%t, AXI_REG_BANK: RVALID=%b, RDATA=%h, REBOOT_RISCV: RVALID=%b, RDATA=%h, ALU: OP_A=%h, OP_B=%h, RESULT=%h, OP=%h",
+                 $time, axi_reg_bank_rvalid, axi_reg_bank_rdata, reboot_riscv_rvalid, reboot_riscv_rdata,
+                 alu_operand_a, alu_operand_b, alu_result, alu_operator);
+    end
    
     riscv_wrapper zynq_sys(
         .DDR_addr(),
@@ -180,10 +210,6 @@ task main_core_execution();
         zynq_tb.zynq_sys.riscv_i.processing_system7_0.inst.read_data(zynq_tb.result_addr + (32'h4*i),4,zynq_tb.read_data[i],zynq_tb.resp);
         $display("Calculated ciphertext (%0h): %0h", zynq_tb.result_addr + (32'h4*i), zynq_tb.read_data[i]);
     end
-
-    // test.c
-    zynq_tb.zynq_sys.riscv_i.processing_system7_0.inst.read_data(zynq_tb.x1_addr, 4, zynq_tb.write_data, zynq_tb.resp);
-    $display("X1 register value stored at 0x%08h: 0x%08h", zynq_tb.x1_addr, zynq_tb.write_data);
 
     if(zynq_tb.read_data == zynq_tb.expected_datas) begin
        $display ("Test PASSED");
