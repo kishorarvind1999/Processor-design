@@ -42,23 +42,12 @@ module zynq_tb;
     //wire [3:0] leds;
     reg resp; 
     
-    // Debug signals for core interface
-    wire        core_instr_req;
-    wire [31:0] core_instr_addr;
-    wire [31:0] core_instr_rdata;
-    wire        core_instr_gnt;
-    wire        core_instr_rvalid;
-    
-    // Debug signals for data interface
-    wire [31:0] dat_addr;
-    wire [3:0]  dat_wen;
-    wire [31:0] dat_rdata;
-    wire [31:0] dat_wdata;
-    
-    // Debug signals for control
-    wire        fetch_enable;
-    wire        core_busy;
-    
+    // Debug signals for ALU operands
+    wire [31:0] alu_operand_a;
+    wire [31:0] alu_operand_b;
+    wire [31:0] alu_result;
+    wire [4:0]  alu_operator;
+   
     //------------------------------------------------------------------------
     // Address map:
     //------------------------------------------------------------------------   
@@ -82,76 +71,6 @@ module zynq_tb;
     // - 0x4000_9000: [0]: End sequence detected
     // - 0x4000_9004: [31:0]: Number of clk cycles from fetch enable to end sequence detected
     
-    // Task definitions
-    task main_core_execution();
-        $display("Setting fetch_enable pin of the riscv to 1...");
-        // Control fetch_enable via Zynq VIP write_data call
-        zynq_sys.processing_system7_0.inst.write_data((zynq_tb.base_addr_reboot + 8'h10), 4, 32'h0000_0010, zynq_tb.resp);
-        repeat(5) @(posedge zynq_tb.sys_clk);
-        
-        // We check the register connected to the mem_snoop until it detects the end sequence being written to memory (0x102000 = 0xDEADBEEF)
-        repeat (8000) begin
-            // Read from data memory at the end sequence address
-            if (zynq_tb.dat_addr == (zynq_tb.base_addr_data + 32'h2000) && 
-                zynq_tb.dat_wdata == 32'hDEADBEEF) begin
-                break;
-            end
-            #400;
-        end
-        
-        $display("Setting fetch_enable pin of the riscv to 0...");
-        // Control fetch_enable via Zynq VIP write_data call
-        zynq_sys.processing_system7_0.inst.write_data((zynq_tb.base_addr_reboot + 8'h10), 4, 32'h0000_0000, zynq_tb.resp);
-        repeat(5) @(posedge zynq_tb.sys_clk);
-
-        // Lets double check that the end sequence was written to the right address
-        if (zynq_tb.dat_addr != (zynq_tb.base_addr_data + 32'h2000) || 
-            zynq_tb.dat_wdata != 32'hDEADBEEF) begin
-            $error ("End sequence 0xDEADBEEF was not found in memory");
-            $display ("End sequence 0xDEADBEEF was not found in memory, last write was to %h with value %h", 
-                    zynq_tb.dat_addr, zynq_tb.dat_wdata);
-        end else begin
-            $display ("End sequence detected at correct address");
-        end
-
-        // Lets read expected ciphertext
-        for (int i=0; i<4; i++) begin
-            // Wait for read at expected address
-            wait(zynq_tb.dat_addr == (zynq_tb.expected_result_addr + (32'h4*i)));
-            zynq_tb.expected_datas[i] = zynq_tb.dat_rdata;
-            $display("Expected ciphertext (%0h): %0h", zynq_tb.expected_result_addr + (32'h4*i), zynq_tb.expected_datas[i]);
-        end
-
-        // Lets read calculated ciphertext
-        for (int i=0; i<4; i++) begin
-            // Wait for read at result address
-            wait(zynq_tb.dat_addr == (zynq_tb.result_addr + (32'h4*i)));
-            zynq_tb.read_data[i] = zynq_tb.dat_rdata;
-            $display("Calculated ciphertext (%0h): %0h", zynq_tb.result_addr + (32'h4*i), zynq_tb.read_data[i]);
-        end
-
-        if(zynq_tb.read_data == zynq_tb.expected_datas) begin
-        $display ("Test PASSED");
-        end else begin
-        $error ("Test FAILED");
-        end
-        #400;
-    endtask
-
-    task test_read_data_memory();
-        // Read addresses from data memory:
-        zynq_tb.addr = zynq_tb.base_addr_data;
-        @(posedge zynq_tb.sys_clk);
-        for (int i = 0; i < 5; i++) begin
-            // Wait for read at current address
-            wait(zynq_sys.dat_addr == zynq_tb.addr);
-            zynq_tb.read_data[0] = zynq_sys.dat_rdata;
-            $display("Read data (%0h): %0h", zynq_tb.addr, zynq_tb.read_data[0]);
-            zynq_tb.addr += 32'h4;
-            repeat(5) @(posedge zynq_tb.sys_clk);
-        end
-    endtask
-    
     initial 
     begin       
         tb_ACLK = 1'b0;
@@ -169,7 +88,7 @@ module zynq_tb;
     //------------------------------------------------------------------------   
     initial
     begin
-        zynq_sys.processing_system7_0.inst.set_debug_level_info(0);
+        zynq_tb.zynq_sys.riscv_i.processing_system7_0.inst.set_debug_level_info(0);
 
         $display ("running the zynq_tb");
         tb_ARESETn = 1'b0;
@@ -180,8 +99,8 @@ module zynq_tb;
         repeat(5) @(posedge tb_ACLK);
           
         //Reset the PL
-        zynq_sys.processing_system7_0.inst.fpga_soft_reset(32'h1);
-        zynq_sys.processing_system7_0.inst.fpga_soft_reset(32'h0);
+        zynq_tb.zynq_sys.riscv_i.processing_system7_0.inst.fpga_soft_reset(32'h1);
+        zynq_tb.zynq_sys.riscv_i.processing_system7_0.inst.fpga_soft_reset(32'h0);
 		#2000
 		#200
         
@@ -193,33 +112,20 @@ module zynq_tb;
 
     assign temp_clk = tb_ACLK;
     assign temp_rstn = tb_ARESETn;
-    assign sys_clk = zynq_sys.HCLK;
-    assign sys_rstn = zynq_sys.HRESETn;
+    assign sys_clk = zynq_tb.zynq_sys.riscv_i.processing_system7_0.inst.FCLK_CLK0;
+    assign sys_rstn = zynq_tb.zynq_sys.riscv_i.processing_system7_0.inst.FCLK_RESET0_N;
    
-    // Connect debug signals for core interface
-    assign core_instr_req = zynq_sys.core_instr_req;
-    assign core_instr_addr = zynq_sys.core_instr_addr;
-    assign core_instr_rdata = zynq_sys.core_instr_rdata;
-    assign core_instr_gnt = zynq_sys.core_instr_gnt;
-    assign core_instr_rvalid = zynq_sys.core_instr_rvalid;
-    
-    // Connect debug signals for data interface
-    assign dat_addr = zynq_sys.dat_addr;
-    assign dat_wen = zynq_sys.dat_wen;
-    assign dat_rdata = zynq_sys.dat_rdata;
-    assign dat_wdata = zynq_sys.dat_wdata;
-    
-    // Connect debug signals for control
-    assign fetch_enable = zynq_sys.fetch_enable_i;
-    assign core_busy = zynq_sys.core_busy_o;
+    // Connect debug signals for ALU operands
+    assign alu_operand_a = zynq_tb.zynq_sys.riscv_i.riscv_core_i.ex_stage_i.alu_i.operand_a_i;
+    assign alu_operand_b = zynq_tb.zynq_sys.riscv_i.riscv_core_i.ex_stage_i.alu_i.operand_b_i;
+    assign alu_result = zynq_tb.zynq_sys.riscv_i.riscv_core_i.ex_stage_i.alu_i.result_o;
+    assign alu_operator = zynq_tb.zynq_sys.riscv_i.riscv_core_i.ex_stage_i.alu_i.operator_i;
     
     // Add waveform monitoring for debug signals
     initial begin
-        $monitor("Time=%t\nINSTR: req=%b addr=%h data=%h gnt=%b rvalid=%b\nDATA: addr=%h wen=%h rdata=%h wdata=%h\nCTRL: fetch_en=%b busy=%b\n",
-                 $time, 
-                 core_instr_req, core_instr_addr, core_instr_rdata, core_instr_gnt, core_instr_rvalid,
-                 dat_addr, dat_wen, dat_rdata, dat_wdata,
-                 fetch_enable, core_busy);
+        $monitor("Time=%0t sys_clk=%b sys_rstn=%b ALU: OpA=%h OpB=%h Result=%h Operator=%h",
+                 $time, sys_clk, sys_rstn,
+                 alu_operand_a, alu_operand_b, alu_result, alu_operator);
     end
    
     riscv_wrapper zynq_sys(
@@ -248,4 +154,73 @@ module zynq_tb;
     );
     
 endmodule
+
+task main_core_execution();
+
+    $display("Setting fetch_enable pin of the riscv to 1...");
+    zynq_tb.zynq_sys.riscv_i.processing_system7_0.inst.write_data((zynq_tb.base_addr_reboot + 8'h10), 4, 32'h0000_0010, zynq_tb.resp);
+    repeat(5) @(posedge zynq_tb.sys_clk);
+    
+    // We check the register connected to the mem_snoop until it detects the end sequence being written to memory (0x102000 = 0xDEADBEEF)
+    repeat (8000) begin
+//       scan_file = $fscanf(data_file, "%d\n", capture_data);
+        zynq_tb.zynq_sys.riscv_i.processing_system7_0.inst.read_data(zynq_tb.base_addr_reg_bank,4,zynq_tb.end_read_data,zynq_tb.resp);
+	    if(zynq_tb.end_read_data[0] == 1'b1) begin
+            break;
+        end
+        #400;
+    end
+    
+    $display("Setting fetch_enable pin of the riscv to 0...");
+    zynq_tb.zynq_sys.riscv_i.processing_system7_0.inst.write_data((zynq_tb.base_addr_reboot + 8'h10), 4, 32'h0000_0000, zynq_tb.resp);
+    repeat(5) @(posedge zynq_tb.sys_clk);
+
+    // Lets double check that the end sequence was written to the right address and how many clk cycles it took to get there
+    if(zynq_tb.end_read_data[0] == 1'b0) begin
+        $error ("End sequence 0xDEADBEEF was not found in memory");
+        zynq_tb.zynq_sys.riscv_i.processing_system7_0.inst.read_data(zynq_tb.base_addr_data + 32'h2000,4,zynq_tb.end_read_data,zynq_tb.resp);
+        $display ("End sequence 0xDEADBEEF was not found in a single write to memory, but found %0h later", zynq_tb.end_read_data);
+    end else begin
+        // check how many clk cycles it took:
+        zynq_tb.zynq_sys.riscv_i.processing_system7_0.inst.read_data(zynq_tb.base_addr_reg_bank+32'h04,4,zynq_tb.end_read_data,zynq_tb.resp);
+        // display how many clk cycles
+        $display ("Test completed in %0d clk cycles", zynq_tb.end_read_data);
+    end
+
+    // Lets read expected ciphertext
+    for (int i=0; i<4; i++) begin
+        zynq_tb.zynq_sys.riscv_i.processing_system7_0.inst.read_data(zynq_tb.expected_result_addr + (32'h4*i),4,zynq_tb.expected_datas[i],zynq_tb.resp);
+        $display("Expected ciphertext (%0h): %0h", zynq_tb.expected_result_addr + (32'h4*i), zynq_tb.expected_datas[i]);
+    end
+
+    // Lets read calculated ciphertext
+    for (int i=0; i<4; i++) begin
+        zynq_tb.zynq_sys.riscv_i.processing_system7_0.inst.read_data(zynq_tb.result_addr + (32'h4*i),4,zynq_tb.read_data[i],zynq_tb.resp);
+        $display("Calculated ciphertext (%0h): %0h", zynq_tb.result_addr + (32'h4*i), zynq_tb.read_data[i]);
+    end
+
+    if(zynq_tb.read_data == zynq_tb.expected_datas) begin
+       $display ("Test PASSED");
+    end else begin
+       $error ("Test FAILED");
+    end
+    #400;
+
+endtask
+
+task test_read_data_memory();
+    // https://adaptivesupport.amd.com/s/question/0D54U00007BExvhSAD/can-i-access-the-saxilpd-of-the-zynq-ultrascale-using-the-command-writedata-and-readdata-of-zynq-ultrascale-vip-apis?language=en_US
+    // zynq_tb.zynq_sys.riscv_i.processing_system7_0.inst.write_data(in [31:0]addr, in [7:0]wr_size, in [1023:0]wr_data, out response);
+    // vip info: https://docs.amd.com/v/u/en-US/ds940-zynq-vip
+    // Read addresses from data memory:
+    zynq_tb.addr=zynq_tb.base_addr_data;
+    @(posedge zynq_tb.sys_clk);
+    for (int i = 0; i < 5; i++) begin
+        zynq_tb.zynq_sys.riscv_i.processing_system7_0.inst.read_data(zynq_tb.addr,4,zynq_tb.read_data[0],zynq_tb.resp);
+        $display("Read data (%0h): %0h", zynq_tb.addr, zynq_tb.read_data[0]);
+        zynq_tb.addr += 32'h4;
+        repeat(5) @(posedge zynq_tb.sys_clk);
+    end
+
+endtask
 
