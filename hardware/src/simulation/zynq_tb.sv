@@ -182,7 +182,8 @@ endmodule
 task main_core_execution();
 
     $display("Setting fetch_enable pin of the riscv to 1...");
-    fetch_enable = 1'b1;
+    // Control fetch_enable via Zynq VIP write_data call
+    zynq_tb.zynq_sys.processing_system7_0.inst.write_data((base_addr_reboot + 8'h10), 4, 32'h0000_0010, resp);
     repeat(5) @(posedge sys_clk);
     
     // We check the register connected to the mem_snoop until it detects the end sequence being written to memory (0x102000 = 0xDEADBEEF)
@@ -196,7 +197,8 @@ task main_core_execution();
     end
     
     $display("Setting fetch_enable pin of the riscv to 0...");
-    fetch_enable = 1'b0;
+    // Control fetch_enable via Zynq VIP write_data call
+    zynq_tb.zynq_sys.processing_system7_0.inst.write_data((base_addr_reboot + 8'h10), 4, 32'h0000_0000, resp);
     repeat(5) @(posedge sys_clk);
 
     // Lets double check that the end sequence was written to the right address
