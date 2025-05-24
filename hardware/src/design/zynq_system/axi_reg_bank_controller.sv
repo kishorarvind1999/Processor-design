@@ -154,9 +154,7 @@ end
 
 // rdata
 always_ff @(posedge ACLK) begin
-    if (!ARESETN)
-        rdata <= '0;
-    else if (ACLK_EN) begin
+    if (ACLK_EN) begin
         if (ar_hs) begin
             rdata <= '0;
             case (raddr)

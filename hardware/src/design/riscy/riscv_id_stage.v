@@ -94,7 +94,7 @@ module riscv_id_stage
 
     //AES
     output reg aes_en_ex_o,
-    output reg aes_bs_ex_o,
+    output reg [1:0] aes_bs_ex_o,
     output reg [31:0] aes_operand_a_ex_o,
     output reg [31:0] aes_operand_b_ex_o,
     output reg [31:0] aes_operand_c_ex_o,
@@ -1336,7 +1336,7 @@ module riscv_id_stage
     if (rst_n == 1'b0)
     begin
       aes_en_ex_o                 <= 0;
-      aes_bs_ex_o                 <= 0;
+      aes_bs_ex_o                 <= 2'b00;
       aes_operand_a_ex_o          <= 0;
       aes_operand_b_ex_o          <= 0;
       aes_operand_c_ex_o          <= 0;
