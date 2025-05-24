@@ -637,7 +637,7 @@ module riscv_decoder
               regc_used_o        = 1'b1;
               regb_used_o        = 1'b1;
               rega_used_o        = 1'b0;
-              alu_operator_o     = M;
+              alu_operator_o     = ALU_REM;
               instr_multicycle_o = 1'b1;
               `USE_APU_INT_DIV
             end
@@ -648,7 +648,7 @@ module riscv_decoder
               regc_used_o        = 1'b1;
               regb_used_o        = 1'b1;
               rega_used_o        = 1'b0;
-              alu_operator_o     = MU;
+              alu_operator_o     = ALU_REMU;
               instr_multicycle_o = 1'b1;
               `USE_APU_INT_DIV
             end

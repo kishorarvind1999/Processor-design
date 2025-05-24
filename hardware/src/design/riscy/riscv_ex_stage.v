@@ -23,8 +23,6 @@ module riscv_ex_stage
   input wire [31:0] aes_operand_a_i,
   input wire [31:0] aes_operand_b_i,
   input wire [31:0] aes_operand_c_i,
-  output wire [31:0] aes_result,
-  output wire aes_ready,
 
   // ALU signals from ID stage
   input  wire [ALU_OP_WIDTH-1:0] alu_operator_i,

@@ -15,14 +15,9 @@ void write_v_to_address(uintptr_t addr, uint8_t vector[16]) {
 
 int main()
 {
-	// Plaintext (4 bytes, 1 word)
-    uint32_t plaintext = 0x88883333;
-    // Key (4 bytes)
-    uint32_t key = 0x12345678;
+    uint32_t plaintext = 0x88883333; // Plaintext (4 bytes, 1 word)
+    uint32_t key = 0x12345678; // Key (4 bytes)
     uint32_t ciphertext = 0x00000000;
-
-    uintptr_t addr;
-    uint32_t value;
 
     //aes128_ecb_encrypt(plaintext, len, key, ciphertext);
         __asm__ volatile (
@@ -38,6 +33,9 @@ int main()
     //     : "r" (plaintext),           // rs1
     //     "r" (key)                   // rs2
     // );
+
+    uintptr_t addr;
+    uint32_t value;
 
     addr = 0x0100000 + 0x2000 + 0x30;
     write_to_address(addr, plaintext);
