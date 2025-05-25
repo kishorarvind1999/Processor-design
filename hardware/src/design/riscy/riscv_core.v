@@ -141,9 +141,9 @@ module riscv_core
   //AES Control
   wire aes_en_ex;
   wire [1:0] aes_bs_ex;
-  wire aes_operand_a_ex;
-  wire aes_operand_b_ex;
-  wire aes_operand_c_ex;
+  wire [31:0] aes_operand_a_ex;
+  wire [31:0] aes_operand_b_ex;
+  wire [31:0] aes_operand_c_ex;
 
   // ALU Control
   wire        alu_en_ex;
