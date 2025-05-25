@@ -42,12 +42,6 @@ module zynq_tb;
     //wire [3:0] leds;
     reg resp; 
     
-    // Debug signals for ALU operands
-    wire [31:0] alu_operand_a;
-    wire [31:0] alu_operand_b;
-    wire [31:0] alu_result;
-    wire [4:0]  alu_operator;
-   
     //------------------------------------------------------------------------
     // Address map:
     //------------------------------------------------------------------------   
@@ -114,19 +108,6 @@ module zynq_tb;
     assign temp_rstn = tb_ARESETn;
     assign sys_clk = zynq_tb.zynq_sys.riscv_i.processing_system7_0.inst.FCLK_CLK0;
     assign sys_rstn = zynq_tb.zynq_sys.riscv_i.processing_system7_0.inst.FCLK_RESET0_N;
-   
-    // Connect debug signals for ALU operands
-    assign alu_operand_a = zynq_tb.zynq_sys.riscv_i.riscv_core_i.ex_stage_i.alu_i.operand_a_i;
-    assign alu_operand_b = zynq_tb.zynq_sys.riscv_i.riscv_core_i.ex_stage_i.alu_i.operand_b_i;
-    assign alu_result = zynq_tb.zynq_sys.riscv_i.riscv_core_i.ex_stage_i.alu_i.result_o;
-    assign alu_operator = zynq_tb.zynq_sys.riscv_i.riscv_core_i.ex_stage_i.alu_i.operator_i;
-    
-    // Add waveform monitoring for debug signals
-    initial begin
-        $monitor("Time=%0t sys_clk=%b sys_rstn=%b ALU: OpA=%h OpB=%h Result=%h Operator=%h",
-                 $time, sys_clk, sys_rstn,
-                 alu_operand_a, alu_operand_b, alu_result, alu_operator);
-    end
    
     riscv_wrapper zynq_sys(
         .DDR_addr(),
