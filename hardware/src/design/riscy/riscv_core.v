@@ -143,7 +143,7 @@ module riscv_core
   wire [1:0] aes_bs_ex;
   wire [31:0] aes_operand_a_ex;
   wire [31:0] aes_operand_b_ex;
-  wire [31:0] aes_operand_c_ex;
+  wire [4:0] aes_funct5_ex;
 
   // ALU Control
   wire        alu_en_ex;
@@ -586,7 +586,7 @@ module riscv_core
     .aes_bs_ex_o                  ( aes_bs_ex            ),
     .aes_operand_a_ex_o           ( aes_operand_a_ex     ),
     .aes_operand_b_ex_o           ( aes_operand_b_ex     ),
-    .aes_operand_c_ex_o           ( aes_operand_c_ex     ),
+    .aes_funct5_ex_o              ( aes_funct5_ex        ),
 
     .alu_en_ex_o                  ( alu_en_ex            ),
     .alu_operator_ex_o            ( alu_operator_ex      ),
@@ -765,7 +765,7 @@ module riscv_core
     .aes_bs_i                   ( aes_bs_ex                    ),
     .aes_operand_a_i            ( aes_operand_a_ex             ),
     .aes_operand_b_i            ( aes_operand_b_ex             ),
-    .aes_operand_c_i            ( aes_operand_c_ex             ),
+    .aes_funct5_i               ( aes_funct5_ex                ),
 
     // Alu signals from ID stage
     .alu_en_i                   ( alu_en_ex                    ),

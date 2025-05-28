@@ -97,7 +97,7 @@ module riscv_id_stage
     output reg [1:0] aes_bs_ex_o,
     output reg [31:0] aes_operand_a_ex_o,
     output reg [31:0] aes_operand_b_ex_o,
-    output reg [31:0] aes_operand_c_ex_o,
+    output reg [4:0] aes_funct5_ex_o,
 
     // ALU
     output reg         alu_en_ex_o,
@@ -312,6 +312,7 @@ module riscv_id_stage
   //AES Control
   wire        aes_en;
   wire [1:0]  aes_bs;
+  wire [4:0]  aes_funct5;
 
   // ALU Control
   wire        alu_en;
@@ -1029,6 +1030,7 @@ module riscv_id_stage
     // AES signals
     .aes_en_o                        ( aes_en                    ),
     .aes_bs_o                        ( aes_bs                    ),
+    .aes_funct5_o                    ( aes_funct5                ),
 
     // ALU signals
     .alu_en_o                        ( alu_en                    ),
@@ -1339,7 +1341,7 @@ module riscv_id_stage
       aes_bs_ex_o                 <= 2'b00;
       aes_operand_a_ex_o          <= 0;
       aes_operand_b_ex_o          <= 0;
-      aes_operand_c_ex_o          <= 0;
+      aes_funct5_ex_o                 <= 0;
 
       alu_en_ex_o                 <= 0;
       alu_operator_ex_o           <= ALU_SLTU;
@@ -1434,9 +1436,9 @@ module riscv_id_stage
         if (aes_en)
         begin
         aes_bs_ex_o                 <= aes_bs;
+        aes_funct5_ex_o                 <= aes_funct5;
         aes_operand_a_ex_o        <= alu_operand_a;
         aes_operand_b_ex_o        <= alu_operand_b;
-        aes_operand_c_ex_o        <= alu_operand_c;
         end
 
 

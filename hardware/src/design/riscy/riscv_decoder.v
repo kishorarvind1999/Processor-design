@@ -47,6 +47,7 @@ module riscv_decoder
   // AES signals
   output reg        aes_en_o,
   output reg [1:0]  aes_bs_o,
+  output reg [4:0]  aes_funct5_o,
 
   // ALU signals
   output reg        alu_en_o,                // ALU enable
@@ -155,6 +156,7 @@ module riscv_decoder
 
     aes_en_o                    = 1'b0;
     aes_bs_o                    = 2'b00;
+    aes_funct5_o                    = 5'b00;
     alu_en_o                    = 1'b1;
     alu_operator_o              = ALU_SLTU;
     alu_op_a_mux_sel_o          = OP_A_REGA_OR_FWD;
@@ -481,6 +483,7 @@ module riscv_decoder
         if (instr_rdata_i[29:25] == AES_32_ESI || instr_rdata_i[29:25] == AES_32_ESMI) begin
           regb_used_o    = 1'b1;          // Use rs2
           aes_bs_o = instr_rdata_i[31:30];
+          aes_funct5_o = instr_rdata_i[29:25];
           aes_en_o = 1'b1;
           alu_en_o = 1'b0;
           alu_op_a_mux_sel_o          = OP_A_REGA_OR_FWD;

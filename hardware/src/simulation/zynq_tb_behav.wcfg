@@ -18,15 +18,15 @@
       </db_ref>
    </db_ref_list>
    <zoom_setting>
-      <ZoomStartTime time="0.000000 us"></ZoomStartTime>
-      <ZoomEndTime time="10.496228 us"></ZoomEndTime>
-      <Cursor1Time time="11.633930 us"></Cursor1Time>
+      <ZoomStartTime time="7.439969 us"></ZoomStartTime>
+      <ZoomEndTime time="35.488713 us"></ZoomEndTime>
+      <Cursor1Time time="32.725000 us"></Cursor1Time>
    </zoom_setting>
    <column_width_setting>
       <NameColumnWidth column_width="254"></NameColumnWidth>
-      <ValueColumnWidth column_width="235"></ValueColumnWidth>
+      <ValueColumnWidth column_width="230"></ValueColumnWidth>
    </column_width_setting>
-   <WVObjectSize size="20" />
+   <WVObjectSize size="24" />
    <wvobject fp_name="/zynq_tb/tb_ACLK" type="logic">
       <obj_property name="ElementShortName">tb_ACLK</obj_property>
       <obj_property name="ObjectShortName">tb_ACLK</obj_property>
@@ -243,10 +243,6 @@
       <obj_property name="ElementShortName">aes_operand_b_i[31:0]</obj_property>
       <obj_property name="ObjectShortName">aes_operand_b_i[31:0]</obj_property>
    </wvobject>
-   <wvobject fp_name="/zynq_tb/zynq_sys/riscv_i/riscv_top_ahb3lite_0/inst/RISCV_CORE/ex_stage_i/aes_operand_c_i" type="array">
-      <obj_property name="ElementShortName">aes_operand_c_i[31:0]</obj_property>
-      <obj_property name="ObjectShortName">aes_operand_c_i[31:0]</obj_property>
-   </wvobject>
    <wvobject fp_name="/zynq_tb/zynq_sys/riscv_i/riscv_top_ahb3lite_0/inst/RISCV_CORE/ex_stage_i/aes_i/rs1_i" type="array">
       <obj_property name="ElementShortName">rs1_i[31:0]</obj_property>
       <obj_property name="ObjectShortName">rs1_i[31:0]</obj_property>
@@ -255,12 +251,32 @@
       <obj_property name="ElementShortName">rs2_i[31:0]</obj_property>
       <obj_property name="ObjectShortName">rs2_i[31:0]</obj_property>
    </wvobject>
-   <wvobject fp_name="/zynq_tb/zynq_sys/riscv_i/riscv_top_ahb3lite_0/inst/RISCV_CORE/ex_stage_i/aes_i/rd_i" type="array">
-      <obj_property name="ElementShortName">rd_i[31:0]</obj_property>
-      <obj_property name="ObjectShortName">rd_i[31:0]</obj_property>
-   </wvobject>
    <wvobject fp_name="/zynq_tb/zynq_sys/riscv_i/riscv_top_ahb3lite_0/inst/RISCV_CORE/ex_stage_i/aes_i/result_o" type="array">
       <obj_property name="ElementShortName">result_o[31:0]</obj_property>
       <obj_property name="ObjectShortName">result_o[31:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/zynq_tb/zynq_sys/riscv_i/riscv_top_ahb3lite_0/inst/RISCV_CORE/id_stage_i/decoder_i/aes_funct5_o" type="array">
+      <obj_property name="ElementShortName">aes_funct5_o[4:0]</obj_property>
+      <obj_property name="ObjectShortName">aes_funct5_o[4:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/zynq_tb/zynq_sys/riscv_i/riscv_top_ahb3lite_0/inst/RISCV_CORE/id_stage_i/aes_funct5" type="array">
+      <obj_property name="ElementShortName">aes_funct5[4:0]</obj_property>
+      <obj_property name="ObjectShortName">aes_funct5[4:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/zynq_tb/zynq_sys/riscv_i/riscv_top_ahb3lite_0/inst/RISCV_CORE/id_stage_i/aes_funct5_ex_o" type="array">
+      <obj_property name="ElementShortName">aes_funct5_ex_o[4:0]</obj_property>
+      <obj_property name="ObjectShortName">aes_funct5_ex_o[4:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/zynq_tb/zynq_sys/riscv_i/riscv_top_ahb3lite_0/inst/RISCV_CORE/ex_stage_i/aes_funct5_i" type="array">
+      <obj_property name="ElementShortName">aes_funct5_i[4:0]</obj_property>
+      <obj_property name="ObjectShortName">aes_funct5_i[4:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/zynq_tb/zynq_sys/riscv_i/riscv_top_ahb3lite_0/inst/RISCV_CORE/ex_stage_i/aes_i/funct5" type="array">
+      <obj_property name="ElementShortName">funct5[4:0]</obj_property>
+      <obj_property name="ObjectShortName">funct5[4:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/zynq_tb/zynq_sys/riscv_i/riscv_top_ahb3lite_0/inst/RISCV_CORE/aes_funct5_ex" type="logic">
+      <obj_property name="ElementShortName">aes_funct5_ex</obj_property>
+      <obj_property name="ObjectShortName">aes_funct5_ex</obj_property>
    </wvobject>
 </wave_config>
