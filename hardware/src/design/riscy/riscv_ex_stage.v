@@ -245,6 +245,15 @@ module riscv_ex_stage
       .ready_o         ( aes_ready       )
     );
 
+    // AES SBOX
+    riscv_sbox sbox_i
+    (
+      .clk             ( clk             ),
+      .rst_n           ( rst_n           ),
+      .data_in         ( something       ),
+      .result_out      ( something       )
+    );
+
 
   ////////////////////////////
   //     _    _    _   _    //
