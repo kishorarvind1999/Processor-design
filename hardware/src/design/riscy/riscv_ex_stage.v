@@ -153,7 +153,6 @@ module riscv_ex_stage
   wire           mult_ready;
   wire           fpu_busy;
 
-
   // APU signals
   wire           apu_valid;
   wire [5:0]     apu_waddr;
@@ -244,16 +243,6 @@ module riscv_ex_stage
       .result_o        ( aes_result      ),
       .ready_o         ( aes_ready       )
     );
-
-    // AES SBOX
-    riscv_sbox sbox_i
-    (
-      .clk             ( clk             ),
-      .rst_n           ( rst_n           ),
-      .data_in         ( something       ),
-      .result_out      ( something       )
-    );
-
 
   ////////////////////////////
   //     _    _    _   _    //

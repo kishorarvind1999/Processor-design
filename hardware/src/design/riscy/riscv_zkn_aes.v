@@ -15,6 +15,19 @@ module riscv_zkn_aes
     output reg [31:0] result_o,
     output ready_o
 );
+    
+    // s-box signals
+    reg [7:0] sbox_in = 8'h1b;
+    wire [7:0] sbox_out;
+    
+    // AES SBOX
+    riscv_sbox sbox_i
+    (
+      .clk             ( clk        ),
+      .rst_n           ( rst_n      ),
+      .data_in         ( sbox_in    ),
+      .result_out      ( sbox_out   )
+    );
 
   // // Set ready flag high when module is active
   // reg aes_local_ready;  
@@ -40,8 +53,9 @@ module riscv_zkn_aes
   // assign ready_o = aes_local_ready;
 
   always @(*) begin
+  //sbox_in = 8'h6c;
     if (enable_i)
-      result_o = {27'd0, funct5};
+      result_o = {24'd0, sbox_out};
     else
       result_o = 32'h12345678;
   end
