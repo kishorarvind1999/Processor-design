@@ -155,7 +155,6 @@ module riscv_ex_stage
   wire           mult_ready;
   wire           fpu_busy;
 
-
   // APU signals
   wire           apu_valid;
   wire [5:0]     apu_waddr;
