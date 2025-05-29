@@ -23,8 +23,6 @@ module riscv_ex_stage
   input wire [31:0] aes_operand_a_i,
   input wire [31:0] aes_operand_b_i,
   input wire [4:0] aes_funct5_i,
-  input wire [7:0] sbox_in_wire,
-  input wire [7:0] sbox_out_wire,
 
   // ALU signals from ID stage
   input  wire [ALU_OP_WIDTH-1:0] alu_operator_i,
@@ -251,19 +249,7 @@ module riscv_ex_stage
       .enable_i        ( aes_en_i        ),
       .bs_i            ( aes_bs_i        ),
       .result_o        ( aes_result      ),
-      .ready_o         ( aes_ready       ),
-
-      .sbox_in         ( sbox_in_wire    ),
-      .sbox_out        ( sbox_out_wire   )
-    );
-
-    // AES SBOX
-    riscv_sbox sbox_i
-    (
-      .clk             ( clk             ),
-      .rst_n           ( rst_n           ),
-      .data_in         ( sbox_in_wire    ),
-      .result_out      ( sbox_out_wire   )
+      .ready_o         ( aes_ready       )
     );
 
 

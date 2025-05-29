@@ -18,7 +18,18 @@ module riscv_zkn_aes
     output ready_o
 );
 
-reg instr_sel;
+  // s-box signals
+  reg [7:0] sbox_in = 8'h1b;
+  wire [7:0] sbox_out;
+  
+  riscv_sbox sbox_i
+  (
+    .clk             ( clk        ),
+    .rst_n           ( rst_n      ),
+    .data_in         ( sbox_in    ),
+    .result_out      ( sbox_out   )
+  );
+
 
   always @(posedge clk) begin
     result_o = 0;
@@ -26,27 +37,59 @@ reg instr_sel;
       result_o = 32'd0;
     end
     else if (enable_i) begin
+      
       case (funct5)
-        AES_32_ESI: instr_sel = 0;
-        AES_32_ESMI: instr_sel = 1;
-      endcase
-      case (bs_i)
-        2'd0: result_o = {24'd0, rs2_i[7:0]};
-        2'd1: result_o = {24'd0, rs2_i[15:8]};
-        2'd2: result_o = {24'd0, rs2_i[23:16]};
-        2'd3: result_o = {24'd0, rs2_i[31:24]};
+        
+        AES_32_ESMI: begin
+          case (bs_i)
+            2'd0: begin
+
+            end
+
+            2'd1: begin
+              
+            end
+
+            2'd1: begin
+              
+            end
+
+            2'd1: begin
+              
+            end
+          endcase
+        end
+        
+        
+        AES_32_ESI: begin
+          case (bs_i)
+            2'd0: begin
+
+            end
+
+            2'd1: begin
+              
+            end
+
+            2'd1: begin
+              
+            end
+
+            2'd1: begin
+              
+            end
+          endcase
+        end
       endcase
     end
   end
-
-  assign ready_o = aes_local_ready;
 
   // always @(posedge clk) begin
   //   sbox_in = 8'h6c;
   //   result_o = {24'd0, sbox_out};
   // end
 
-  // assign ready_o = 1'b1;
+  assign ready_o = 1'b1;
 
 endmodule
 
