@@ -15,13 +15,13 @@ void write_v_to_address(uintptr_t addr, uint8_t vector[16]) {
 
 int main()
 {
-    uint32_t plaintext = 0x88883333; // Plaintext (4 bytes, 1 word)
-    uint32_t key = 0x12345678; // Key (4 bytes)
+    uint32_t plaintext = 0x1FB72F87; // Plaintext (4 bytes, 1 word)
+    uint32_t key = 0xD30FF8EC; // Key (4 bytes)
     uint32_t ciphertext = 0x00000000;
 
     //aes128_ecb_encrypt(plaintext, len, key, ciphertext);
         __asm__ volatile (
-        "aes32esmi %0, %1, %2, %3"
+        "aes32esi %0, %1, %2, %3"
         : "+r" (ciphertext) // rd, Output operand
         : "r" (plaintext), // rs1, Input operand (X2)
           "r" (key), // rs2, Input operand (X3)
