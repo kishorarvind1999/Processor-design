@@ -42,23 +42,24 @@ module riscv_zkn_aes
       case (funct5)
         
         AES_32_ESMI: begin
-          case (bs_i)
-            2'd0: begin
+//          case (bs_i)
+//            2'd0: begin
 
-            end
+//            end
 
-            2'd1: begin
+//            2'd1: begin
               
-            end
+//            end
 
-            2'd1: begin
+//            2'd1: begin
               
-            end
+//            end
 
-            2'd1: begin
+//            2'd1: begin
               
-            end
-          endcase
+//            end
+//          endcase
+            result_o = 32'h5EADBEEF;
         end
         
         
