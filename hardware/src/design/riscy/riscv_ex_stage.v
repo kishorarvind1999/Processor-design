@@ -233,12 +233,7 @@ module riscv_ex_stage
   /////////////////////////////
   
   //ZKN_AES module
-  riscv_zkn_aes
-  #(
-    .SHARED_INT_DIV( SHARED_INT_DIV ),
-    .FPU           ( FPU            )
-    )
-    aes_i
+  riscv_zkn_aes aes_i
     (
       .clk             ( clk             ),
       .rst_n           ( rst_n           ),
