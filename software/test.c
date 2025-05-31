@@ -15,7 +15,7 @@ void write_v_to_address(uintptr_t addr, uint8_t vector[16]) {
 
 int main()
 {
-    uint32_t plaintext = 0x1FB72F87; // Plaintext (4 bytes, 1 word)
+    uint32_t plaintext = 0x31DF2AC1; // Plaintext (4 bytes, 1 word)
     uint32_t key = 0xD30FF8EC; // Key (4 bytes)
     uint32_t ciphertext = 0x00000000;
 
@@ -23,9 +23,9 @@ int main()
         __asm__ volatile (
         "aes32esi %0, %1, %2, %3"
         : "+r" (ciphertext) // rd, Output operand
-        : "r" (plaintext), // rs1, Input operand (X2)
-          "r" (key), // rs2, Input operand (X3)
-          "I" (0x1)         // bs, Immediate operand (X4)
+        : "r" (key), // rs1, Input operand (X2)
+          "r" (plaintext), // rs2, Input operand (X3)
+          "I" (0x3)         // bs, Immediate operand (X4)
     );
     // __asm__ volatile (
     //     "add %0, %1, %2"
@@ -34,14 +34,28 @@ int main()
     //     "r" (key)                   // rs2
     // );
 
+    uint32_t plaintext_2 = 0xF4524A26; // Plaintext (4 bytes, 1 word)
+    uint32_t key_2 = 0xCF0F9DE5; // Key (4 bytes)
+    uint32_t ciphertext_2 = 0x00000000;
+
+    //aes128_ecb_encrypt(plaintext, len, key, ciphertext);
+        __asm__ volatile (
+        "aes32esmi %0, %1, %2, %3"
+        : "+r" (ciphertext_2) // rd, Output operand
+        : "r" (key_2), // rs1, Input operand (X2)
+          "r" (plaintext_2), // rs2, Input operand (X3)
+          "I" (0x3)         // bs, Immediate operand (X4)
+    );
+
     uintptr_t addr;
     uint32_t value;
 
     addr = 0x0100000 + 0x2000 + 0x30;
-    write_to_address(addr, plaintext);
+    //write_to_address(addr, plaintext);
+    write_to_address(addr, ciphertext);
     
     addr = 0x0100000 + 0x2000 + 0x40;
-    write_to_address(addr, ciphertext);
+    write_to_address(addr, ciphertext_2);
 
     // Write to address - simulation check
     addr = 0x0100000 + 0x2000 + 0x04;  // Some memory-mapped register or memory location
