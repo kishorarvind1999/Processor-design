@@ -15,68 +15,55 @@ module riscv_zkn_aes
     output reg [31:0] result_o,
     output ready_o
 );
+    
+    // s-box signals
+    reg [7:0] sbox_in;
+    wire [7:0] sbox_out;
+    
+    reg [5:0] shift_amount;
+    reg [31:0] result_temp;
 
-  // s-box signals
-  reg [7:0] sbox_in;
-  wire [7:0] sbox_out;
-  
-  reg [5:0] shift_amount;
-  reg [31:0] result_temp;
-  
-  riscv_sbox sbox_i
-  (
-    .clk             ( clk        ),
-    .rst_n           ( rst_n      ),
-    .data_in         ( sbox_in    ),
-    .result_out      ( sbox_out   )
-  );
+    
+    // AES SBOX
+    riscv_sbox sbox_i
+    (
+      .clk             ( clk        ),
+      .rst_n           ( rst_n      ),
+      .data_in         ( sbox_in    ),
+      .result_out      ( sbox_out   )
+    );
 
 
-  always @(posedge clk) begin
-    result_o = 0;
-    if (!rst_n) begin
-      result_o = 32'd0;
-    end
-    else if (enable_i) begin
-      
+  always @(*) begin
+    if (enable_i) begin
+      //result_o = 32'hA5A5;
+      result_o = 32'h0;
       case (funct5)
-        
         AES_32_ESMI: begin
-//          case (bs_i)
-//            2'd0: begin
-
-//            end
-
-//            2'd1: begin
-              
-//            end
-
-//            2'd1: begin
-              
-//            end
-
-//            2'd1: begin
-              
-//            end
-//          endcase
-            result_o = 32'h5EADBEEF;
+//          shift_amount = {1'd0, bs_i, 3'd0};
+//          sbox_in [7:0] = rs2_i >> shift_amount;
+//          result_temp = {24'd0, sbox_out} << shift_amount;
+//          result_o = rs1_i ^ result_temp;
+          result_o = 32'h5A5A; // Insert ESMI logic here
         end
-        
-        
         AES_32_ESI: begin
           shift_amount = {1'd0, bs_i, 3'd0};
           sbox_in [7:0] = rs2_i >> shift_amount;
           result_temp = {24'd0, sbox_out} << shift_amount;
           result_o = rs1_i ^ result_temp;
+          //result_o = 32'h3C3C;
+        end
+        default: begin
+            //result_o = 32'hC3C3;
+            result_o = 32'h0;
         end
       endcase
+      
+    end else begin
+      //result_o = 32'h6969;
+      result_o = 32'h0;
     end
   end
-
-  // always @(posedge clk) begin
-  //   sbox_in = 8'h6c;
-  //   result_o = {24'd0, sbox_out};
-  // end
 
   assign ready_o = 1'b1;
 
