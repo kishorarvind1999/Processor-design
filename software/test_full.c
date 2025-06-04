@@ -118,12 +118,12 @@ void aes128_encrypt_block(uint8_t *plaintext, uint8_t *round_keys, uint8_t *ciph
     uint32_t stored_answer[4] = {0,0,0,0};
 
     // Main rounds (1 to 9)
-    for (int round = 1; round < 10; round++) {
-        sub_bytes(state);
-        shift_rows(state);
-        mix_columns(state);
-        add_round_key(state, &round_keys[round * 16]);
-    }
+    // for (int round = 1; round < 10; round++) {
+    //     sub_bytes(state);
+    //     shift_rows(state);
+    //     mix_columns(state);
+    //     add_round_key(state, &round_keys[round * 16]);
+    // }
 
     for (int round = 1; round < 10; round++) {
         for(int row = 0; row < 4; row ++) {
