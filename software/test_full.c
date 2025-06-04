@@ -128,6 +128,7 @@ void aes128_encrypt_block(uint8_t *plaintext, uint8_t *round_keys, uint8_t *ciph
 
    uint32_t *state_word = (uint32_t *)state;
    uint32_t *round_words = (uint32_t *)round_keys;
+   uint32_t stored_answer = [0,0,0,0];
 
     for(int row = 0; row < 4; row ++) {
         uint32_t temp = round_words[row];
@@ -161,9 +162,10 @@ void aes128_encrypt_block(uint8_t *plaintext, uint8_t *round_keys, uint8_t *ciph
             "I" (3)         // bs, Immediate operand (X4)
             );
         //}
+        stored_answer[row] = temp;
     }
 
-    memcpy(ciphertext, state_word, 16);
+    memcpy(ciphertext, stored_answer, 16);
 }
 
 // AES-128 ECB encryption (no padding)
