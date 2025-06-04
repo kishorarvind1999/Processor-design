@@ -128,10 +128,10 @@ void aes128_encrypt_block(uint8_t *plaintext, uint8_t *round_keys, uint8_t *ciph
 
    uint32_t *state_word = (uint32_t *)state;
    uint32_t *round_words = (uint32_t *)round_keys;
-   uint32_t stored_answer = [0,0,0,0];
+   uint32_t stored_answer[4] = {0,0,0,0};
 
     for(int row = 0; row < 4; row ++) {
-        uint32_t temp = round_words[row];
+        uint32_t temp = round_words[10 * 4 + row];
         //for(int bs = 0; bs < 4; bs++) {
             __asm__ volatile (
                 "aes32esi %0, %1, %2, %3"
