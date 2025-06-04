@@ -113,6 +113,10 @@ void aes128_encrypt_block(uint8_t *plaintext, uint8_t *round_keys, uint8_t *ciph
     // Initial round
     add_round_key(state, round_keys);
 
+    uint32_t *state_word = (uint32_t *)state;
+    uint32_t *round_words = (uint32_t *)round_keys;
+    uint32_t stored_answer[4] = {0,0,0,0};
+
     // Main rounds (1 to 9)
     for (int round = 1; round < 10; round++) {
         sub_bytes(state);
@@ -121,14 +125,52 @@ void aes128_encrypt_block(uint8_t *plaintext, uint8_t *round_keys, uint8_t *ciph
         add_round_key(state, &round_keys[round * 16]);
     }
 
+    for (int round = 1; round < 10; round++) {
+        for(int row = 0; row < 4; row ++) {
+            uint32_t temp = round_words[round * 4 + row];
+            //for(int bs = 0; bs < 4; bs++) {
+            __asm__ volatile (
+                "aes32esmi %0, %1, %2, %3"
+                : "+r" (temp) // rd, Output operand
+                : "r" (temp), // rs1, Input operand (X2)
+            "r" (state_word[(row + 0) % 4]), // rs2, Input operand (X3)
+            "I" (0)         // bs, Immediate operand (X4)
+            );
+            __asm__ volatile (
+                "aes32esmi %0, %1, %2, %3"
+                : "+r" (temp) // rd, Output operand
+                : "r" (temp), // rs1, Input operand (X2)
+            "r" (state_word[(row + 1) % 4]), // rs2, Input operand (X3)
+            "I" (1)         // bs, Immediate operand (X4)
+            );
+            __asm__ volatile (
+                "aes32esmi %0, %1, %2, %3"
+                : "+r" (temp) // rd, Output operand
+                : "r" (temp), // rs1, Input operand (X2)
+            "r" (state_word[(row + 2) % 4]), // rs2, Input operand (X3)
+            "I" (2)         // bs, Immediate operand (X4)
+            );
+            __asm__ volatile (
+                "aes32esmi %0, %1, %2, %3"
+                : "+r" (temp) // rd, Output operand
+                : "r" (temp), // rs1, Input operand (X2)
+            "r" (state_word[(row + 3) % 4]), // rs2, Input operand (X3)
+            "I" (3)         // bs, Immediate operand (X4)
+            );
+            //}
+            stored_answer[row] = temp;
+        }
+        memcpy(state_word, stored_answer, 16);
+    }
+
     // Final round (10)
     // sub_bytes(state);
     // shift_rows(state);
     // add_round_key(state, &round_keys[10 * 16]);
 
-   uint32_t *state_word = (uint32_t *)state;
-   uint32_t *round_words = (uint32_t *)round_keys;
-   uint32_t stored_answer[4] = {0,0,0,0};
+   // uint32_t *state_word = (uint32_t *)state;
+   // uint32_t *round_words = (uint32_t *)round_keys;
+   // uint32_t stored_answer[4] = {0,0,0,0};
 
     for(int row = 0; row < 4; row ++) {
         uint32_t temp = round_words[10 * 4 + row];
