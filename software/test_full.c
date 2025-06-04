@@ -131,15 +131,36 @@ void aes128_encrypt_block(uint8_t *plaintext, uint8_t *round_keys, uint8_t *ciph
 
     for(int row = 0; row < 4; row ++) {
         uint32_t temp = round_words[row];
-        for(int bs = 0; bs < 4; bs++) {
+        //for(int bs = 0; bs < 4; bs++) {
             __asm__ volatile (
                 "aes32esi %0, %1, %2, %3"
                 : "+r" (temp) // rd, Output operand
                 : "r" (temp), // rs1, Input operand (X2)
-                  "r" (state_word[(row + bs) % 4]), // rs2, Input operand (X3)
-                  "I" (bs)         // bs, Immediate operand (X4)
+                  "r" (state_word[(row + 0) % 4]), // rs2, Input operand (X3)
+                  "I" (0)         // bs, Immediate operand (X4)
             );
-        }
+            __asm__ volatile (
+                "aes32esi %0, %1, %2, %3"
+                : "+r" (temp) // rd, Output operand
+                : "r" (temp), // rs1, Input operand (X2)
+            "r" (state_word[(row + 1) % 4]), // rs2, Input operand (X3)
+            "I" (1)         // bs, Immediate operand (X4)
+            );
+            __asm__ volatile (
+                "aes32esi %0, %1, %2, %3"
+                : "+r" (temp) // rd, Output operand
+                : "r" (temp), // rs1, Input operand (X2)
+            "r" (state_word[(row + 2) % 4]), // rs2, Input operand (X3)
+            "I" (2)         // bs, Immediate operand (X4)
+            );
+            __asm__ volatile (
+                "aes32esi %0, %1, %2, %3"
+                : "+r" (temp) // rd, Output operand
+                : "r" (temp), // rs1, Input operand (X2)
+            "r" (state_word[(row + 3) % 4]), // rs2, Input operand (X3)
+            "I" (3)         // bs, Immediate operand (X4)
+            );
+        //}
     }
 
     memcpy(ciphertext, state_word, 16);
