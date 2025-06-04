@@ -115,7 +115,7 @@ void aes128_encrypt_block(uint8_t *plaintext, uint8_t *round_keys, uint8_t *ciph
 
     uint32_t *state_word = (uint32_t *)state;
     uint32_t *round_words = (uint32_t *)round_keys;
-    //uint32_t stored_answer[4] = {0,0,0,0};
+    uint32_t stored_answer[4] = {0,0,0,0};
 
     // Main rounds (1 to 9)
     // for (int round = 1; round < 10; round++) {
@@ -126,7 +126,7 @@ void aes128_encrypt_block(uint8_t *plaintext, uint8_t *round_keys, uint8_t *ciph
     // }
 
     for (int round = 1; round < 10; round++) {
-        uint32_t stored_answer[4] = {0,0,0,0};
+        //stored_answer[0] = {0,0,0,0};
         for(int row = 0; row < 4; row ++) {
             uint32_t temp = round_words[round * 4 + row];
             //for(int bs = 0; bs < 4; bs++) {
@@ -171,7 +171,7 @@ void aes128_encrypt_block(uint8_t *plaintext, uint8_t *round_keys, uint8_t *ciph
 
    // uint32_t *state_word = (uint32_t *)state;
    // uint32_t *round_words = (uint32_t *)round_keys;
-   uint32_t stored_answer[4] = {0,0,0,0};
+   //uint32_t stored_answer[4] = {0,0,0,0};
 
     for(int row = 0; row < 4; row ++) {
         uint32_t temp = round_words[10 * 4 + row];
