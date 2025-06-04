@@ -54,50 +54,6 @@ void expand_key(uint8_t *key, uint8_t *round_keys) {
     }
 }
 
-// SubBytes transformation
-void sub_bytes(uint8_t *state) {
-    for (int i = 0; i < 16; i++) {
-        state[i] = sbox[state[i]];
-    }
-}
-
-// ShiftRows transformation
-void shift_rows(uint8_t *state) {
-    uint8_t temp;
-    temp = state[1]; state[1] = state[5]; state[5] = state[9]; state[9] = state[13]; state[13] = temp;
-    temp = state[2]; state[2] = state[10]; state[10] = temp;
-    temp = state[6]; state[6] = state[14]; state[14] = temp;
-    temp = state[15]; state[15] = state[11]; state[11] = state[7]; state[7] = state[3]; state[3] = temp;
-}
-
-// GF(2^8) multiplication
-uint8_t gf_mult(uint8_t a, uint8_t b) {
-    uint8_t p = 0;
-    for (int i = 0; i < 8; i++) {
-        if (b & 1) p ^= a;
-        uint8_t hi_bit = a & 0x80;
-        a <<= 1;
-        if (hi_bit) a ^= 0x1b; // Reduce modulo 0x11b
-        b >>= 1;
-    }
-    return p;
-}
-
-// MixColumns transformation
-void mix_columns(uint8_t *state) {
-    uint8_t temp[16];
-    for (int i = 0; i < 4; i++) {
-        int idx = i * 4;
-        temp[idx]     = gf_mult(0x02, state[idx]) ^ gf_mult(0x03, state[idx + 1]) ^ state[idx + 2] ^ state[idx + 3];
-        temp[idx + 1] = state[idx] ^ gf_mult(0x02, state[idx + 1]) ^ gf_mult(0x03, state[idx + 2]) ^ state[idx + 3];
-        temp[idx + 2] = state[idx] ^ state[idx + 1] ^ gf_mult(0x02, state[idx + 2]) ^ gf_mult(0x03, state[idx + 3]);
-        temp[idx + 3] = gf_mult(0x03, state[idx]) ^ state[idx + 1] ^ state[idx + 2] ^ gf_mult(0x02, state[idx + 3]);
-    }
-    for (int i = 0; i < 16; i++) {
-        state[i] = temp[i];
-    }
-}
-
 // AddRoundKey transformation
 void add_round_key(uint8_t *state, uint8_t *round_key) {
     for (int i = 0; i < 16; i++) {
@@ -118,13 +74,6 @@ void aes128_encrypt_block(uint8_t *plaintext, uint8_t *round_keys, uint8_t *ciph
     uint32_t stored_answer[4] = {0,0,0,0};
 
     // Main rounds (1 to 9)
-    // for (int round = 1; round < 10; round++) {
-    //     sub_bytes(state);
-    //     shift_rows(state);
-    //     mix_columns(state);
-    //     add_round_key(state, &round_keys[round * 16]);
-    // }
-
     for (int round = 1; round < 10; round++) {
         //stored_answer[0] = {0,0,0,0};
         for(int row = 0; row < 4; row ++) {
@@ -133,30 +82,30 @@ void aes128_encrypt_block(uint8_t *plaintext, uint8_t *round_keys, uint8_t *ciph
             __asm__ volatile (
                 "aes32esmi %0, %1, %2, %3"
                 : "+r" (temp) // rd, Output operand
-                : "r" (temp), // rs1, Input operand (X2)
-            "r" (state_word[(row + 0) % 4]), // rs2, Input operand (X3)
-            "I" (0)         // bs, Immediate operand (X4)
+                : "r" (temp), // rs1, Input operand (Key)
+            "r" (state_word[(row + 0) % 4]), // rs2, Input operand (Plaintext)
+            "I" (0)         // bs, Immediate operand (Bit-select)
             );
             __asm__ volatile (
                 "aes32esmi %0, %1, %2, %3"
                 : "+r" (temp) // rd, Output operand
-                : "r" (temp), // rs1, Input operand (X2)
-            "r" (state_word[(row + 1) % 4]), // rs2, Input operand (X3)
-            "I" (1)         // bs, Immediate operand (X4)
+                : "r" (temp), // rs1, Input operand (Key)
+            "r" (state_word[(row + 1) % 4]), // rs2, Input operand (Plaintext)
+            "I" (1)         // bs, Immediate operand (Bit-select)
             );
             __asm__ volatile (
                 "aes32esmi %0, %1, %2, %3"
                 : "+r" (temp) // rd, Output operand
-                : "r" (temp), // rs1, Input operand (X2)
-            "r" (state_word[(row + 2) % 4]), // rs2, Input operand (X3)
-            "I" (2)         // bs, Immediate operand (X4)
+                : "r" (temp), // rs1, Input operand (Key)
+            "r" (state_word[(row + 2) % 4]), // rs2, Input operand (Plaintext)
+            "I" (2)         // bs, Immediate operand (Bit-select)
             );
             __asm__ volatile (
                 "aes32esmi %0, %1, %2, %3"
                 : "+r" (temp) // rd, Output operand
-                : "r" (temp), // rs1, Input operand (X2)
-            "r" (state_word[(row + 3) % 4]), // rs2, Input operand (X3)
-            "I" (3)         // bs, Immediate operand (X4)
+                : "r" (temp), // rs1, Input operand (Key)
+            "r" (state_word[(row + 3) % 4]), // rs2, Input operand (Plaintext)
+            "I" (3)         // bs, Immediate operand (Bit-select)
             );
             //}
             stored_answer[row] = temp;
@@ -165,44 +114,36 @@ void aes128_encrypt_block(uint8_t *plaintext, uint8_t *round_keys, uint8_t *ciph
     }
 
     // Final round (10)
-    // sub_bytes(state);
-    // shift_rows(state);
-    // add_round_key(state, &round_keys[10 * 16]);
-
-   // uint32_t *state_word = (uint32_t *)state;
-   // uint32_t *round_words = (uint32_t *)round_keys;
-   //uint32_t stored_answer[4] = {0,0,0,0};
-
     for(int row = 0; row < 4; row ++) {
         uint32_t temp = round_words[10 * 4 + row];
         //for(int bs = 0; bs < 4; bs++) {
             __asm__ volatile (
                 "aes32esi %0, %1, %2, %3"
                 : "+r" (temp) // rd, Output operand
-                : "r" (temp), // rs1, Input operand (X2)
-                  "r" (state_word[(row + 0) % 4]), // rs2, Input operand (X3)
-                  "I" (0)         // bs, Immediate operand (X4)
+                : "r" (temp), // rs1, Input operand (Key)
+                  "r" (state_word[(row + 0) % 4]), // rs2, Input operand (Plaintext)
+                  "I" (0)         // bs, Immediate operand (Bit-select)
             );
             __asm__ volatile (
                 "aes32esi %0, %1, %2, %3"
                 : "+r" (temp) // rd, Output operand
-                : "r" (temp), // rs1, Input operand (X2)
-            "r" (state_word[(row + 1) % 4]), // rs2, Input operand (X3)
-            "I" (1)         // bs, Immediate operand (X4)
+                : "r" (temp), // rs1, Input operand (Key)
+            "r" (state_word[(row + 1) % 4]), // rs2, Input operand (Plaintext)
+            "I" (1)         // bs, Immediate operand (Bit-select)
             );
             __asm__ volatile (
                 "aes32esi %0, %1, %2, %3"
                 : "+r" (temp) // rd, Output operand
-                : "r" (temp), // rs1, Input operand (X2)
-            "r" (state_word[(row + 2) % 4]), // rs2, Input operand (X3)
-            "I" (2)         // bs, Immediate operand (X4)
+                : "r" (temp), // rs1, Input operand (Key)
+            "r" (state_word[(row + 2) % 4]), // rs2, Input operand (Plaintext)
+            "I" (2)         // bs, Immediate operand (Bit-select)
             );
             __asm__ volatile (
                 "aes32esi %0, %1, %2, %3"
                 : "+r" (temp) // rd, Output operand
-                : "r" (temp), // rs1, Input operand (X2)
-            "r" (state_word[(row + 3) % 4]), // rs2, Input operand (X3)
-            "I" (3)         // bs, Immediate operand (X4)
+                : "r" (temp), // rs1, Input operand (Key)
+            "r" (state_word[(row + 3) % 4]), // rs2, Input operand (Plaintext)
+            "I" (3)         // bs, Immediate operand (Bit-select)
             );
         //}
         stored_answer[row] = temp;
