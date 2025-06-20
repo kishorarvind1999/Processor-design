@@ -258,6 +258,82 @@ sudo apt-get install autoconf automake autotools-dev curl python3 python3-pip py
 make
 ```
 
+# Loop Unrolling
+
+This guide explores the impact of LLVM's loop-unrolling on our AES implementation. All steps should be performed **inside** the `software/` folder of your project.
+
+## Prerequisites
+
+Ensure your unroll script is up-to-date. Make sure `unroll.sh` points to:
+- Your LLVM build under `/data/mirror/llvm/build-release/bin`
+- Your RISC-V toolchain under `/data/mirror/riscv/riscv32-unknown-elf`
+
+Then make the script executable:
+
+```bash
+chmod +x unroll.sh
+```
+
+## Step 1: Generate Unrolled IR and Analysis Artifacts
+
+Run the script to produce `baseline.ll`, `opt.ll`, `unrolled.ll`, call-graphs (`.png`), CFGs, and patch files in `output/loop_optim_tiers/`:
+
+```bash
+./unroll.sh
+```
+
+## Step 2: Assemble & Link the Unrolled Binary
+
+Navigate to the output directory and generate the RISC-V binary:
+
+```bash
+cd output/loop_optim_tiers
+
+# Emit RISC-V assembly
+llc -mtriple=riscv32-unknown-elf \
+    -mattr=+zkne,+d,+a,+c,+f,+m,+zicsr,+zifencei \
+    unrolled.ll -o unrolled.s
+
+# Link into ELF (via clang or riscv-gcc with Zkne support)
+riscv32-unknown-elf-gcc -march=rv32gc_zkne -mabi=ilp32d \
+    unrolled.s -o unrolled.elf
+```
+
+## Step 3: Verify Correctness & Measure Performance
+
+### Disassemble the Binary
+
+```bash
+riscv32-unknown-elf-objdump -d unrolled.elf > unrolled.dis
+```
+
+### Inspect Results
+
+Examine `output/loop_optim_tiers/unrolled.dis` for the fully unrolled `aes32esi` sequence.
+
+## Step 4: Integrate into Main Build
+
+Copy the unrolled object back into the `software/` directory (next to `Makefile`), then rebuild:
+
+```bash
+make clean
+make soft
+```
+
+This will link your loop-unrolled object into `soft.elf` and produce the S-record and `.coe` files for FPGA simulation or bitstream generation.
+
+## Output Files
+
+After completing these steps, you should have:
+- `baseline.ll` - Original LLVM IR
+- `opt.ll` - Optimized LLVM IR
+- `unrolled.ll` - Loop-unrolled LLVM IR
+- Call-graphs (`.png` format)
+- Control Flow Graphs (CFGs)
+- Patch files showing optimization differences
+- `unrolled.elf` - Final executable binary
+- `soft.elf` - Integrated binary for FPGA deployment
+
 ## Resources
 
 * [RISC-V Cryptography Extension](https://lists.riscv.org/g/dev-partners/attachment/43/0/riscv-crypto-spec-scalar-v0.9.3-DRAFT.pdf).
