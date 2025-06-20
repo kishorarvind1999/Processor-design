@@ -11,7 +11,6 @@ PYTHON = python3
 include config/$(CONFIG).conf
 
 # Compiler flags
-#LLVM_CFLAGS += --target=riscv32 -Wall -march=rv32imzk
 LLVM_CFLAGS += --target=riscv32 -Wall
 LLVM_CFLAGS += -I./share
 LLVM_CFLAGS += -I./$(SOFT_DIR)
@@ -20,13 +19,14 @@ LLVM_CFLAGS += -I./$(INCLUDE_DIR)
 LLVM_CFLAGS += $(CONF_CFLAGS)
 LLVM_CFLAGS += -msmall-data-limit=8  -std=gnu11 -nostartfiles -ffunction-sections -fdata-sections -g3 -o0
 LLVM_CFLAGS += --sysroot=$(RISCV_GCC)/$(RISCV_ARCH)
+LLVM_CFLAGS += -O3 -mllvm -unroll-threshold=9999 -mllvm --unroll-max-percent-threshold-boost=1000
+
 
 
 GCC_WARNS  = -Wall -Wextra -Wshadow -Wundef -Wpointer-arith -Wcast-qual -Wcast-align -Wwrite-strings
 
 # Define common files
-MAIN_SRC := main.c
-TEST_SRC := test.c
+MAIN_SRC := main.c 
 MAIN_ASM := crt0.riscv.S
 # Define source files
 SOFT_SRC := $(wildcard $(SOFT_DIR)/*.c)
@@ -38,7 +38,6 @@ PYTHON_FLAGS_DATA = -b 0x100000 -s 0x8000 -f
 
 # Define object files
 SOFT_OBJS := $(patsubst %.c,%.o,$(SOFT_SRC)) $(patsubst %.c,%.o,$(INCLUDE_SRC)) $(patsubst %.c,%.o,$(MAIN_SRC))
-TEST_OBJS := $(patsubst %.c,%.o,$(SOFT_SRC)) $(patsubst %.c,%.o,$(INCLUDE_SRC)) $(patsubst %.c,%.o,$(TEST_SRC))
 ACC_OBJS  := $(patsubst %.S,%.o,$(ACC_SRC)) $(patsubst %.c,%.o,$(INCLUDE_SRC)) $(patsubst %.c,%.o,$(MAIN_SRC)) 
 SREC_OBJS := $(OUTPUT_DIR)/soft.srec $(OUTPUT_DIR)/acc.srec
 ELF_OBJS := $(OUTPUT_DIR)/soft.elf $(OUTPUT_DIR)/acc.elf
@@ -68,16 +67,14 @@ soft: $(SOFT_OBJS) crt0.riscv.o
 	$(PYTHON) python_script/srec_to_coe.py   $(OUTPUT_DIR)/soft.srec $(PYTHON_FLAGS_CODE) -o $(BIN_DIR)/code.coe
 	$(PYTHON) python_script/srec_to_coe.py   $(OUTPUT_DIR)/soft.srec $(PYTHON_FLAGS_DATA) -o $(BIN_DIR)/data.coe
 
-test: $(TEST_OBJS) crt0.riscv.o
-	$(LLVMCC) $(LLVM_CFLAGS) $(LLVM_LDFLAGS) -msmall-data-limit=8 -o $(OUTPUT_DIR)/test.elf  $(TEST_OBJS) crt0.riscv.o
-	$(OBJCOPY) -O srec $(OUTPUT_DIR)/test.elf $(OUTPUT_DIR)/test.srec
-	$(PYTHON) python_script/srec_to_coe.py   $(OUTPUT_DIR)/test.srec $(PYTHON_FLAGS_CODE) -o $(BIN_DIR)/test_code.coe
-	$(PYTHON) python_script/srec_to_coe.py   $(OUTPUT_DIR)/test.srec $(PYTHON_FLAGS_DATA) -o $(BIN_DIR)/test_data.coe
-
-%.dis: %.o
-	$(OBJDUMP) -d $< > $@
-
 # Clean rule
 clean:
 	rm -f -r crt0.riscv.o aes.map $(SOFT_OBJS) $(ACC_OBJS) $(OUTPUT_DIR)
 
+# make main.ll
+%.ll: %.c
+	$(LLVMCC) --target=riscv32 -march=rv32im --sysroot=$(RISCV_GCC)/$(RISCV_ARCH) -I./share -I./$(SOFT_DIR) -I./$(ACC_DIR) -I./$(INCLUDE_DIR) -S -emit-llvm -o $@ $<
+
+%.dis: %.o
+	$(OBJDUMP) -d $< > $@
+	

@@ -1,0 +1,20 @@
+digraph "Call graph: output/loop_optim_tiers/opt.ll" {
+	label="Call graph: output/loop_optim_tiers/opt.ll";
+
+	Node0x58c3500 [shape=record,label="{expand_key}"];
+	Node0x58c4200 [shape=record,label="{llvm.lifetime.start.p0}"];
+	Node0x58bfbd0 [shape=record,label="{llvm.lifetime.end.p0}"];
+	Node0x58bb340 [shape=record,label="{add_round_key}"];
+	Node0x58bbda0 [shape=record,label="{aes128_encrypt_block}"];
+	Node0x58c0c30 [shape=record,label="{aes128_ecb_encrypt}"];
+	Node0x58c0c30 -> Node0x58c4200;
+	Node0x58c0c30 -> Node0x58c3500;
+	Node0x58c0c30 -> Node0x58bfbd0;
+	Node0x58c0c30 -> Node0x58bbda0;
+	Node0x58c1640 [shape=record,label="{write_to_address}"];
+	Node0x58c1920 [shape=record,label="{write_v_to_address}"];
+	Node0x58c1d20 [shape=record,label="{main}"];
+	Node0x58c1d20 -> Node0x58c4200;
+	Node0x58c1d20 -> Node0x58bfbd0;
+	Node0x58c1d20 -> Node0x58bbda0;
+}
