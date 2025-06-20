@@ -92,6 +92,13 @@ module riscv_id_stage
     output reg [5:0]  regfile_alu_waddr_ex_o,
     output reg        regfile_alu_we_ex_o,
 
+    //AES
+    output reg aes_en_ex_o,
+    output reg [1:0] aes_bs_ex_o,
+    output reg [31:0] aes_operand_a_ex_o,
+    output reg [31:0] aes_operand_b_ex_o,
+    output reg [4:0] aes_funct5_ex_o,
+
     // ALU
     output reg         alu_en_ex_o,
     output reg  [ALU_OP_WIDTH-1:0] alu_operator_ex_o,
@@ -301,6 +308,11 @@ module riscv_id_stage
   wire [31:0] regfile_data_ra_id;
   wire [31:0] regfile_data_rb_id;
   wire [31:0] regfile_data_rc_id;
+
+  //AES Control
+  wire        aes_en;
+  wire [1:0]  aes_bs;
+  wire [4:0]  aes_funct5;
 
   // ALU Control
   wire        alu_en;
@@ -1015,6 +1027,11 @@ module riscv_id_stage
     .instr_rdata_i                   ( instr                     ),
     .illegal_c_insn_i                ( illegal_c_insn_i          ),
 
+    // AES signals
+    .aes_en_o                        ( aes_en                    ),
+    .aes_bs_o                        ( aes_bs                    ),
+    .aes_funct5_o                    ( aes_funct5                ),
+
     // ALU signals
     .alu_en_o                        ( alu_en                    ),
     .alu_operator_o                  ( alu_operator              ),
@@ -1320,6 +1337,12 @@ module riscv_id_stage
   begin : ID_EX_PIPE_REGISTERS
     if (rst_n == 1'b0)
     begin
+      aes_en_ex_o                 <= 0;
+      aes_bs_ex_o                 <= 2'b00;
+      aes_operand_a_ex_o          <= 0;
+      aes_operand_b_ex_o          <= 0;
+      aes_funct5_ex_o                 <= 0;
+
       alu_en_ex_o                 <= 0;
       alu_operator_ex_o           <= ALU_SLTU;
       alu_operand_a_ex_o          <= 0;
@@ -1408,6 +1431,16 @@ module riscv_id_stage
 
       if (id_valid_o)
       begin // unstall the whole pipeline
+
+        aes_en_ex_o                 <= aes_en;
+        if (aes_en)
+        begin
+        aes_bs_ex_o                 <= aes_bs;
+        aes_funct5_ex_o                 <= aes_funct5;
+        aes_operand_a_ex_o        <= alu_operand_a;
+        aes_operand_b_ex_o        <= alu_operand_b;
+        end
+
 
         alu_en_ex_o                 <= alu_en;
         if (alu_en)

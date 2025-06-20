@@ -19,6 +19,8 @@ LLVM_CFLAGS += -I./$(INCLUDE_DIR)
 LLVM_CFLAGS += $(CONF_CFLAGS)
 LLVM_CFLAGS += -msmall-data-limit=8  -std=gnu11 -nostartfiles -ffunction-sections -fdata-sections -g3 -o0
 LLVM_CFLAGS += --sysroot=$(RISCV_GCC)/$(RISCV_ARCH)
+LLVM_CFLAGS += -O3 -mllvm -unroll-threshold=9999 -mllvm --unroll-max-percent-threshold-boost=1000
+
 
 
 GCC_WARNS  = -Wall -Wextra -Wshadow -Wundef -Wpointer-arith -Wcast-qual -Wcast-align -Wwrite-strings
@@ -69,3 +71,10 @@ soft: $(SOFT_OBJS) crt0.riscv.o
 clean:
 	rm -f -r crt0.riscv.o aes.map $(SOFT_OBJS) $(ACC_OBJS) $(OUTPUT_DIR)
 
+# make main.ll
+%.ll: %.c
+	$(LLVMCC) --target=riscv32 -march=rv32im --sysroot=$(RISCV_GCC)/$(RISCV_ARCH) -I./share -I./$(SOFT_DIR) -I./$(ACC_DIR) -I./$(INCLUDE_DIR) -S -emit-llvm -o $@ $<
+
+%.dis: %.o
+	$(OBJDUMP) -d $< > $@
+	

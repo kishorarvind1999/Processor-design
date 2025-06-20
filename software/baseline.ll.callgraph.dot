@@ -1,0 +1,23 @@
+digraph "Call graph: output/loop_optim_tiers/baseline.ll" {
+	label="Call graph: output/loop_optim_tiers/baseline.ll";
+
+	Node0x54723f0 [shape=record,label="{expand_key}"];
+	Node0x5473390 [shape=record,label="{add_round_key}"];
+	Node0x5474d00 [shape=record,label="{aes128_encrypt_block}"];
+	Node0x5474d00 -> Node0x5475f50;
+	Node0x5474d00 -> Node0x5473390;
+	Node0x5474d00 -> Node0x5476ee0;
+	Node0x5475f50 [shape=record,label="{llvm.memcpy.p0.p0.i32}"];
+	Node0x5476ee0 [shape=record,label="{llvm.memset.p0.i32}"];
+	Node0x5478620 [shape=record,label="{aes128_ecb_encrypt}"];
+	Node0x5478620 -> Node0x54723f0;
+	Node0x5478620 -> Node0x5474d00;
+	Node0x54792a0 [shape=record,label="{write_to_address}"];
+	Node0x5476d40 [shape=record,label="{write_v_to_address}"];
+	Node0x5476d40 -> Node0x54792a0;
+	Node0x547b0d0 [shape=record,label="{main}"];
+	Node0x547b0d0 -> Node0x5475f50;
+	Node0x547b0d0 -> Node0x54792a0;
+	Node0x547b0d0 -> Node0x5476d40;
+	Node0x547b0d0 -> Node0x5478620;
+}

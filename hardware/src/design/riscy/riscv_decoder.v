@@ -44,6 +44,11 @@ module riscv_decoder
   input  wire [31:0] instr_rdata_i,           // instruction read from instr memory/cache
   input  wire        illegal_c_insn_i,        // compressed instruction decode failed
 
+  // AES signals
+  output reg        aes_en_o,
+  output reg [1:0]  aes_bs_o,
+  output reg [4:0]  aes_funct5_o,
+
   // ALU signals
   output reg        alu_en_o,                // ALU enable
   output reg [ALU_OP_WIDTH-1:0] alu_operator_o, // ALU operation selection
@@ -149,6 +154,9 @@ module riscv_decoder
     jump_in_id                  = BRANCH_NONE;
     jump_target_mux_sel_o       = JT_JAL;
 
+    aes_en_o                    = 1'b0;
+    aes_bs_o                    = 2'b00;
+    aes_funct5_o                    = 5'b00;
     alu_en_o                    = 1'b1;
     alu_operator_o              = ALU_SLTU;
     alu_op_a_mux_sel_o          = OP_A_REGA_OR_FWD;
@@ -468,10 +476,22 @@ module riscv_decoder
       end
 
       OPCODE_OP: begin  // Register-Register ALU operation
-        regfile_alu_we = 1'b1;
-        rega_used_o    = 1'b1;
+        regfile_alu_we = 1'b1;    // Enable write-back to rd
+        rega_used_o    = 1'b1;    // Use rs1
 
-        if (instr_rdata_i[31]) begin
+        // AES
+        if (instr_rdata_i[29:25] == AES_32_ESI || instr_rdata_i[29:25] == AES_32_ESMI) begin
+          regb_used_o    = 1'b1;          // Use rs2
+          aes_bs_o = instr_rdata_i[31:30];
+          aes_funct5_o = instr_rdata_i[29:25];
+          aes_en_o = 1'b1;
+          alu_en_o = 1'b0;
+          alu_op_a_mux_sel_o          = OP_A_REGA_OR_FWD;
+          alu_op_b_mux_sel_o          = OP_B_REGB_OR_FWD;
+          alu_op_c_mux_sel_o          = OP_C_REGC_OR_FWD;
+        end
+
+        else if (instr_rdata_i[31]) begin
           // bit-manipulation instructions
           bmask_a_mux_o       = BMASK_A_S3;
           bmask_b_mux_o       = BMASK_B_S2;

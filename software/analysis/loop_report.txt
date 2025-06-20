@@ -1,0 +1,5 @@
+=== Detailed Loop Analysis Report ===
+### Analysis for * ###
+Without unrolling:
+No obvious loops found
+
